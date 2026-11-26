@@ -22,9 +22,9 @@ const MOUSE_TURN_SPEED = 0.85;
 const CAM_PITCH_MIN = 0;
 const CAM_PITCH_MAX = Math.PI / 2 - 0.12;
 const CAM_PITCH_DOWN_MAX = 0.016;
-const MOUSE_PITCH_DEADZONE = 0.02;
+const MOUSE_PITCH_DEADZONE = 0.85;
 const MOUSE_PITCH_DOWN_DEADZONE = 0.965;
-const VIEW_PITCH_SMOOTH = 8;
+const VIEW_PITCH_SMOOTH = 3;
 const VIEW_PITCH_DOWN_SMOOTH = 0.28;
 const VIEW_PITCH_RECOVER_SMOOTH = 5.5;
 const RIGHT_DRAG_YAW = 0.0032;
@@ -32,7 +32,7 @@ const RIGHT_DRAG_YAW = 0.0032;
 function mousePitchGoal(mouseY) {
   if (mouseY > MOUSE_PITCH_DEADZONE) {
     const amount = (mouseY - MOUSE_PITCH_DEADZONE) / (1 - MOUSE_PITCH_DEADZONE);
-    return Math.sqrt(amount) * CAM_PITCH_MAX;
+    return amount ** 1.5 * CAM_PITCH_MAX;
   }
   if (mouseY < -MOUSE_PITCH_DOWN_DEADZONE) {
     const amount = (-mouseY - MOUSE_PITCH_DOWN_DEADZONE) / (1 - MOUSE_PITCH_DOWN_DEADZONE);
