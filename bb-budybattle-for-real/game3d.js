@@ -3013,7 +3013,7 @@ function createGame({ root, socket, start, showBattleTutorial, onBattleTutorialD
       const fovRad = (scopeFov * Math.PI) / 180;
       camera.rotateY(-Math.atan(Math.tan(fovRad * 0.5 * camera.aspect) * g.mouse.x * 0.65));
       const scopedTilt = mousePitchGoal(g.mouse.y) / CAM_PITCH_MAX;
-      camera.rotateX(-Math.atan(Math.tan(fovRad * 0.5) * scopedTilt * 0.85));
+      camera.rotateX(Math.atan(Math.tan(fovRad * 0.5) * scopedTilt * 0.85));
       if (camera.fov !== scopeFov) {
         camera.fov = scopeFov;
         camera.updateProjectionMatrix();
@@ -3056,7 +3056,7 @@ function createGame({ root, socket, start, showBattleTutorial, onBattleTutorialD
       look.z += Math.cos(g.camYaw) * 7;
       camera.up.set(0, 1, 0);
       camera.lookAt(look);
-      camera.rotateX(-g.viewPitch);
+      camera.rotateX(g.viewPitch);
       const aimDir = new THREE.Vector3();
       camera.getWorldDirection(aimDir);
       g.aimYaw = Math.atan2(aimDir.x, aimDir.z);
