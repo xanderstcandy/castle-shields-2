@@ -21,11 +21,11 @@ const MOUSE_VIEW_SMOOTH = 2.1;
 const MOUSE_TURN_SPEED = 0.85;
 const CAM_PITCH_MIN = 0;
 const CAM_PITCH_MAX = Math.PI / 2 - 0.12;
-const CAM_PITCH_DOWN_MAX = 0.07;
+const CAM_PITCH_DOWN_MAX = 0.035;
 const MOUSE_PITCH_DEADZONE = 0.02;
-const MOUSE_PITCH_DOWN_DEADZONE = 0.78;
+const MOUSE_PITCH_DOWN_DEADZONE = 0.9;
 const VIEW_PITCH_SMOOTH = 8;
-const VIEW_PITCH_DOWN_SMOOTH = 1.15;
+const VIEW_PITCH_DOWN_SMOOTH = 0.62;
 const RIGHT_DRAG_YAW = 0.0032;
 
 function mousePitchGoal(mouseY) {
@@ -35,7 +35,7 @@ function mousePitchGoal(mouseY) {
   }
   if (mouseY < -MOUSE_PITCH_DOWN_DEADZONE) {
     const amount = (-mouseY - MOUSE_PITCH_DOWN_DEADZONE) / (1 - MOUSE_PITCH_DOWN_DEADZONE);
-    return -amount * CAM_PITCH_DOWN_MAX;
+    return -(amount * amount) * CAM_PITCH_DOWN_MAX;
   }
   return 0;
 }
@@ -3011,7 +3011,8 @@ function createGame({ root, socket, start, showBattleTutorial, onBattleTutorialD
       camera.lookAt(lookAt);
       const fovRad = (scopeFov * Math.PI) / 180;
       camera.rotateY(-Math.atan(Math.tan(fovRad * 0.5 * camera.aspect) * g.mouse.x * 0.65));
-      camera.rotateX(-Math.atan(Math.tan(fovRad * 0.5) * g.mouse.y * 0.85));
+      const scopedTilt = mousePitchGoal(g.mouse.y) / CAM_PITCH_MAX;
+      camera.rotateX(-Math.atan(Math.tan(fovRad * 0.5) * scopedTilt * 0.85));
       if (camera.fov !== scopeFov) {
         camera.fov = scopeFov;
         camera.updateProjectionMatrix();
