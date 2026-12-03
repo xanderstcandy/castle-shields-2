@@ -3057,11 +3057,8 @@ function createGame({ root, socket, start, showBattleTutorial, onBattleTutorialD
       camera.up.set(0, 1, 0);
       camera.lookAt(look);
       camera.rotateX(g.viewPitch);
-      const aimDir = new THREE.Vector3();
-      camera.getWorldDirection(aimDir);
-      g.aimYaw = Math.atan2(aimDir.x, aimDir.z);
-      g.aimPitch = Math.max(-CAM_PITCH_DOWN_MAX, Math.min(CAM_PITCH_MAX, Math.asin(Math.max(-1, Math.min(1, aimDir.y)))));
-      lookAt = camera.position.clone().add(aimDir.multiplyScalar(40));
+      syncAimFromCursorRay(200);
+      lookAt = cursorRayAimPoint(120);
       if (camera.fov !== 60) {
         camera.fov = 60;
         camera.updateProjectionMatrix();
