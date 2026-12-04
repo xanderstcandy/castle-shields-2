@@ -158,6 +158,15 @@ const WEAPON_TIERS = [
 const WEAPON_UPGRADE_BASE_COST = 12;
 const WEAPON_UPGRADE_LEVEL_COST = 10;
 const BLAST_FLASH_MS = 420;
+const BLAST_TONES = {
+  fire: { outer: "rgba(251, 191, 36, 0.28)", stroke: "#f59e0b", mid: "rgba(254, 243, 199, 0.5)", core: "#fef3c7" },
+  ice: { outer: "rgba(125, 211, 252, 0.3)", stroke: "#38bdf8", mid: "rgba(224, 242, 254, 0.55)", core: "#f0f9ff" },
+  poison: { outer: "rgba(134, 239, 172, 0.28)", stroke: "#22c55e", mid: "rgba(220, 252, 231, 0.45)", core: "#f0fdf4" },
+  wind: { outer: "rgba(226, 232, 240, 0.25)", stroke: "#cbd5e1", mid: "rgba(248, 250, 252, 0.4)", core: "#ffffff" },
+  holy: { outer: "rgba(253, 224, 71, 0.3)", stroke: "#facc15", mid: "rgba(254, 249, 195, 0.55)", core: "#ffffff" }
+};
+const LEVEL_COUNT = 100;
+const TUTORIAL_GRANT_DELAY_MS = 8000;
 const CROSSBOW_AIM_TURN_SPEED = 140;
 const CROSSBOW_LEAD_FACTOR = 0.35;
 const CROSSBOW_IDLE_AIM = -118;
@@ -572,6 +581,15 @@ const state = {
   buildPanelSlot: null,
   gameOver: false,
   paused: false,
+  profile: createDefaultProfile(),
+  run: null,
+  lobbyTab: "home",
+  homeView: "main",
+  abilitiesView: "abilities",
+  dailyOpen: false,
+  selectedAbility: null,
+  packReveal: null,
+  lobbyNotice: "",
   error: "",
   success: ""
 };
@@ -597,7 +615,13 @@ const combat = {
   loopRunning: false,
   loopFrame: 0,
   lastFrameTime: 0,
-  pauseStartedAt: 0
+  pauseStartedAt: 0,
+  abilityReadyAt: {},
+  shieldUntil: 0,
+  hasteUntil: 0,
+  hasteFactor: 1,
+  coinBoostUntil: 0,
+  coinMultiplier: 1
 };
 
 let combatLayer = null;
@@ -713,119 +737,11 @@ function getCombatClock(now = performance.now()) {
 }
 
 function serializeGameSave() {
-  const now = getCombatClock();
-
-  return {
-    coins: state.coins,
-    gems: state.gems,
-    tentLevel: state.tentLevel,
-    tentHealth: state.tentHealth,
-    crossbow: { level: state.crossbow.level, tier: state.crossbow.tier },
-    wall: state.wall ? { level: state.wall.level, health: state.wall.health } : null,
-    buildings: state.buildings.map((entry) => (entry ? { id: entry.id, level: entry.level } : null)),
-    healingFire: state.healingFire,
-    mine: state.mine,
-    windmill: state.windmill,
-    paddock: state.paddock,
-    gameOver: state.gameOver,
-    paused: state.paused,
-    combat: {
-      enemies: combat.enemies.map((enemy) => ({ ...enemy })),
-      bolts: combat.bolts.map((bolt) => ({ ...bolt })),
-      loot: combat.loot.map((entry) => ({ ...entry })),
-      units: combat.units.map((unit) => ({ ...unit })),
-      phase: combat.phase,
-      waveNumber: combat.waveNumber,
-      phaseRemainingMs: Math.max(0, combat.phaseEndsAt - now),
-      mintAccumMs: combat.mintAccumMs,
-      nextEnemyId: combat.nextEnemyId,
-      nextBoltId: combat.nextBoltId,
-      nextLootId: combat.nextLootId,
-      nextUnitId: combat.nextUnitId,
-      crossbowAimAngle: combat.crossbowAimAngle
-    }
-  };
-}
-
-function applyGameSave(save) {
-  if (!save) return false;
-
-  const now = performance.now();
-
-  state.coins = Number(save.coins) || 0;
-  state.gems = Number(save.gems) || 0;
-  state.tentLevel = Math.max(1, Number(save.tentLevel) || 1);
-  state.tentHealth = Number(save.tentHealth) || getTentMaxHp();
-  state.crossbow = save.crossbow
-    ? {
-        level: Math.min(CROSSBOW_MAX_LEVEL, Math.max(1, Number(save.crossbow.level) || 1)),
-        tier: Math.min(WEAPON_TIERS.length - 1, Math.max(0, Number(save.crossbow.tier) || 0))
-      }
-    : createDefaultCrossbow();
-  state.wall = save.wall
-    ? { level: Math.max(1, Number(save.wall.level) || 1), health: Number(save.wall.health) || 0 }
-    : null;
-  if (state.wall && state.wall.health <= 0) {
-    state.wall = null;
-  }
-  state.buildings = Array.isArray(save.buildings)
-    ? save.buildings.map((entry) =>
-        entry && typeof entry === "object" && getBuildingDef(entry.id)
-          ? { id: entry.id, level: Math.min(getBuildingMaxLevel(entry.id), Math.max(1, Number(entry.level) || 1)) }
-          : null
-      )
-    : [];
-  state.healingFire = Boolean(save.healingFire);
-  state.mine = Boolean(save.mine);
-  state.windmill = Boolean(save.windmill);
-  state.paddock = Boolean(save.paddock);
-  state.gameOver = Boolean(save.gameOver);
-  state.paused = Boolean(save.paused);
-  combat.pauseStartedAt = state.paused ? performance.now() : 0;
-  state.tentUpgradeOpen = false;
-  state.crossbowPanelOpen = false;
-  state.wallPanelOpen = false;
-  state.healingFirePanelOpen = false;
-  state.shopOpen = false;
-  shopPausedGame = false;
-  state.buildPanelSlot = null;
-
-  resetCombatState();
-
-  const savedCombat = save.combat;
-  if (savedCombat) {
-    combat.enemies = Array.isArray(savedCombat.enemies)
-      ? savedCombat.enemies.map((enemy) => ({ ...enemy, lastAttackAt: 0 }))
-      : [];
-    combat.bolts = Array.isArray(savedCombat.bolts) ? savedCombat.bolts.map((bolt) => ({ ...bolt })) : [];
-    combat.loot = Array.isArray(savedCombat.loot)
-      ? savedCombat.loot.map((entry) => ({ ...entry, bornAt: now }))
-      : [];
-    combat.units = Array.isArray(savedCombat.units)
-      ? savedCombat.units
-          .filter((unit) => unit && UNIT_DEF[unit.type])
-          .map((unit) => ({ ...unit, lastAttackAt: 0 }))
-      : [];
-    combat.phase = savedCombat.phase === "attack" ? "attack" : "peace";
-    combat.waveNumber = Math.max(1, Number(savedCombat.waveNumber) || 1);
-    combat.phaseEndsAt = now + Math.max(0, Number(savedCombat.phaseRemainingMs) || 0);
-    combat.lastSpawnAt = combat.phase === "attack" ? now : 0;
-    combat.mintAccumMs = Math.max(0, Number(savedCombat.mintAccumMs) || 0);
-    combat.nextEnemyId = Math.max(1, Number(savedCombat.nextEnemyId) || 1);
-    combat.nextBoltId = Math.max(1, Number(savedCombat.nextBoltId) || 1);
-    combat.nextLootId = Math.max(1, Number(savedCombat.nextLootId) || 1);
-    combat.nextUnitId = Math.max(1, Number(savedCombat.nextUnitId) || 1);
-    combat.crossbowLastFireAt = 0;
-    combat.crossbowAimAngle = Number(savedCombat.crossbowAimAngle) || CROSSBOW_IDLE_AIM;
-  } else {
-    startWaveCycle(now);
-  }
-
-  return true;
+  return { profile: state.profile };
 }
 
 function saveAccountProgress() {
-  if (!state.username || !state.password || state.screen !== "camp") return Promise.resolve();
+  if (!state.username || !state.password) return Promise.resolve();
 
   const save = serializeGameSave();
   writeLocalBackup(state.username, state.password, save);
@@ -834,7 +750,7 @@ function saveAccountProgress() {
 }
 
 function flushAccountProgress() {
-  if (!state.username || !state.password || state.screen !== "camp") return;
+  if (!state.username || !state.password) return;
 
   const save = serializeGameSave();
   writeLocalBackup(state.username, state.password, save);
@@ -2605,16 +2521,20 @@ function ancientStoneKeep() {
   `;
 }
 
-function renderHomeSvg() {
-  if (state.tentLevel >= 10) return grandCitadel();
-  if (state.tentLevel === 9) return ancientStoneKeep();
-  if (state.tentLevel >= 7) return fourTowerKeep();
-  if (state.tentLevel >= 6) return twinTowerKeep();
-  if (state.tentLevel === 5) return castleTower(true);
-  if (state.tentLevel === 4) return castleTower(false);
-  if (state.tentLevel === 3) return house();
-  if (state.tentLevel === 2) return logCabin();
+function renderHomeSvg(level = state.tentLevel) {
+  if (level >= 10) return grandCitadel();
+  if (level === 9) return ancientStoneKeep();
+  if (level >= 7) return fourTowerKeep();
+  if (level >= 6) return twinTowerKeep();
+  if (level === 5) return castleTower(true);
+  if (level === 4) return castleTower(false);
+  if (level === 3) return house();
+  if (level === 2) return logCabin();
   return mainTent();
+}
+
+function renderStyledHomeSvg(level, styleId) {
+  return `${renderHomeSvg(level)}${fortStyleOrnaments(styleId, level)}`;
 }
 
 function shutteredWindow(x, y) {
@@ -2980,7 +2900,7 @@ function renderBuildSlots() {
 function campBase() {
   return `
     <g class="camp-base">
-      <g class="tent-main" transform="translate(800 856) scale(0.62)">${renderHomeSvg()}</g>
+      <g class="tent-main" transform="translate(800 856) scale(0.62)">${renderStyledHomeSvg(state.tentLevel, state.profile.fortStyle)}</g>
       ${renderBuildSlots()}
       <g class="camp-crossbow" transform="translate(${CROSSBOW_POSITION.x} ${CROSSBOW_POSITION.y}) scale(0.58)">
         <g class="crossbow-aim">${weaponArt()}</g>
@@ -3461,7 +3381,8 @@ function getNextWeaponTier() {
 
 function getCrossbowCooldownMs() {
   const tier = getWeaponTier();
-  return Math.max(tier.minCooldownMs, tier.baseCooldownMs - (state.crossbow.level - 1) * tier.cooldownStepMs);
+  const cooldown = Math.max(tier.minCooldownMs, tier.baseCooldownMs - (state.crossbow.level - 1) * tier.cooldownStepMs);
+  return combat.hasteUntil > performance.now() ? cooldown * combat.hasteFactor : cooldown;
 }
 
 function getCrossbowUpgradeCost() {
@@ -3596,8 +3517,8 @@ function updateCrossbow(now) {
   createBolt(aim.x, aim.y);
 }
 
-function spawnBlast(x, y, radius) {
-  combat.blasts.push({ x, y, radius, bornAt: performance.now() });
+function spawnBlast(x, y, radius, tone = "fire") {
+  combat.blasts.push({ x, y, radius, tone, bornAt: performance.now() });
 }
 
 function updateBlasts(now) {
@@ -3673,6 +3594,12 @@ function resetCombatState() {
   combat.crossbowLastFireAt = 0;
   combat.crossbowAimAngle = CROSSBOW_IDLE_AIM;
   combat.lastFrameTime = 0;
+  combat.abilityReadyAt = {};
+  combat.shieldUntil = 0;
+  combat.hasteUntil = 0;
+  combat.hasteFactor = 1;
+  combat.coinBoostUntil = 0;
+  combat.coinMultiplier = 1;
 }
 
 function getLateGameSteps(waveNumber = combat.waveNumber) {
@@ -3752,7 +3679,7 @@ function getSpawnIntervalMs() {
   if (ease > 0) {
     interval = Math.round(interval * (1 + ease * 0.38));
   }
-  return interval;
+  return Math.round(interval / getLevelScale().spawnRate);
 }
 
 function isBossWave(waveNumber = combat.waveNumber) {
@@ -3792,7 +3719,8 @@ function spawnBoss() {
   const start = lane[0];
   const lateScale = getWaveEnemyScale();
   const earlyScale = getEarlyGameEnemyScale();
-  const health = Math.round(def.health * bossScale.health * lateScale.health * earlyScale.health);
+  const levelScale = getLevelScale();
+  const health = Math.round(def.health * bossScale.health * lateScale.health * earlyScale.health * levelScale.health);
 
   combat.enemies.push({
     id: combat.nextEnemyId++,
@@ -3801,8 +3729,8 @@ function spawnBoss() {
     waypointIndex: 1,
     health,
     maxHealth: health,
-    damage: Math.max(1, Math.round(def.damage * bossScale.damage * lateScale.damage * earlyScale.damage)),
-    speed: def.speed * bossScale.speed * lateScale.speed * earlyScale.speed,
+    damage: Math.max(1, Math.round(def.damage * bossScale.damage * lateScale.damage * earlyScale.damage * levelScale.damage)),
+    speed: def.speed * bossScale.speed * lateScale.speed * earlyScale.speed * levelScale.speed,
     facing: lane[1].x >= start.x ? 1 : -1,
     lastAttackAt: 0,
     isBoss: true,
@@ -3816,6 +3744,7 @@ function spawnBoss() {
 function beginAttackPhase(now) {
   const bossWave = isBossWave();
   combat.phase = "attack";
+  combat.attackStartedAt = now;
   combat.phaseEndsAt = now + getWaveAttackMs();
 
   if (bossWave) {
@@ -3828,6 +3757,10 @@ function beginAttackPhase(now) {
 }
 
 function endAttackPhase(now) {
+  if (state.run && combat.waveNumber >= state.run.wavesToWin) {
+    handleLevelVictory();
+    return;
+  }
   combat.enemies = [];
   combat.bolts = [];
   combat.waveNumber += 1;
@@ -3917,8 +3850,9 @@ function spawnEnemy() {
   const def = ENEMY_DEF[type];
   const scale = getWaveEnemyScale();
   const early = getEarlyGameEnemyScale();
+  const levelScale = getLevelScale();
 
-  const health = Math.max(1, Math.round(def.health * scale.health * early.health));
+  const health = Math.max(1, Math.round(def.health * scale.health * early.health * levelScale.health));
 
   if (def.isElite) {
     combat.eliteWaveCounts[type] = (combat.eliteWaveCounts[type] || 0) + 1;
@@ -3931,8 +3865,8 @@ function spawnEnemy() {
     waypointIndex: 1,
     health,
     maxHealth: health,
-    damage: Math.max(1, Math.round(def.damage * scale.damage * early.damage)),
-    speed: def.speed * scale.speed * early.speed,
+    damage: Math.max(1, Math.round(def.damage * scale.damage * early.damage * levelScale.damage)),
+    speed: def.speed * scale.speed * early.speed * levelScale.speed,
     facing: lane[1].x >= start.x ? 1 : -1,
     lastAttackAt: 0,
     isElite: Boolean(def.isElite),
@@ -3964,8 +3898,9 @@ function dropLoot(enemy) {
   const now = performance.now();
 
   if (enemy.coinReward > 0) {
-    state.coins += enemy.coinReward;
-    spawnLoot(enemy, "coin", enemy.coinReward, 0, now);
+    const coins = combat.coinBoostUntil > now ? Math.round(enemy.coinReward * combat.coinMultiplier) : enemy.coinReward;
+    state.coins += coins;
+    spawnLoot(enemy, "coin", coins, 0, now);
   }
 
   if (enemy.gemReward > 0) {
@@ -4205,12 +4140,20 @@ function trainUnit(slotIndex, unitType) {
   if (state.coins < def.cost) return false;
 
   state.coins -= def.cost;
+  spawnUnit(unitType);
+  refreshCombatHud();
+  syncCombatLayer();
+  return true;
+}
+
+function spawnUnit(unitType) {
+  const def = UNIT_DEF[unitType];
   const laneIndex = (combat.nextUnitId - 1) % SPAWN_LANES.length;
   const lane = SPAWN_LANES[laneIndex];
   const waypointIndex = getUnitGuardWaypointIndex(laneIndex);
   const spawn = lane[waypointIndex];
 
-  const unit = {
+  combat.units.push({
     id: combat.nextUnitId++,
     type: unitType,
     health: def.health,
@@ -4222,11 +4165,7 @@ function trainUnit(slotIndex, unitType) {
     patrolHomeward: false,
     x: spawn.x,
     y: spawn.y
-  };
-  combat.units.push(unit);
-  refreshCombatHud();
-  syncCombatLayer();
-  return true;
+  });
 }
 
 function removeUnit(unitId) {
@@ -4536,6 +4475,7 @@ function tryAttackUnit(enemy, now) {
 
 function updateEnemies(deltaSeconds, now) {
   for (const enemy of combat.enemies) {
+    if (enemy.frozenUntil > now) continue;
     if (tryAttackUnit(enemy, now)) continue;
     if (tryAttackWall(enemy, now)) continue;
 
@@ -4551,7 +4491,8 @@ function updateEnemies(deltaSeconds, now) {
     const dx = target.x - enemy.x;
     const dy = target.y - enemy.y;
     const dist = Math.hypot(dx, dy) || 1;
-    const step = enemy.speed * deltaSeconds;
+    const slowFactor = enemy.slowUntil > now ? enemy.slowFactor : 1;
+    const step = enemy.speed * slowFactor * deltaSeconds;
 
     if (dist <= step + 4) {
       enemy.x = target.x;
@@ -4736,6 +4677,7 @@ function upgradeTent() {
 
 function damageTent(rawDamage) {
   if (state.gameOver || state.tentHealth <= 0) return;
+  if (combat.shieldUntil > performance.now()) return;
 
   const damage = Math.max(MIN_STRUCTURE_DAMAGE, rawDamage - getTentDefense());
   state.tentHealth = Math.max(0, state.tentHealth - damage);
@@ -4752,34 +4694,254 @@ function handleGameOver() {
   state.gameOver = true;
   state.paused = false;
   combat.pauseStartedAt = 0;
-  state.coins = STARTING_COINS;
-  state.gems = 0;
-  state.tentLevel = 1;
-  state.tentHealth = getTentMaxHp();
-  state.tentUpgradeOpen = false;
-  state.crossbowPanelOpen = false;
-  state.wallPanelOpen = false;
-  state.healingFirePanelOpen = false;
   state.shopOpen = false;
   shopPausedGame = false;
-  state.buildPanelSlot = null;
-  state.buildings = [];
-  state.crossbow = createDefaultCrossbow();
-  state.wall = null;
-  state.healingFire = false;
-  state.mine = false;
-  state.windmill = false;
-  state.paddock = false;
-  resetCombatState();
-  combat.phaseEndsAt = performance.now() + WAVE_PEACE_MS;
-  refreshCombatHud();
+  if (state.run) state.run.outcome = "defeat";
+  saveAccountProgress();
   render();
 }
 
-function dismissGameOver() {
-  state.gameOver = false;
+function findEnemyNearestTent() {
+  return findNearestEnemy(TENT_TARGET.x, TENT_TARGET.y)?.enemy || null;
+}
+
+function getAbilityTargets(effect, anchor) {
+  if (effect.target === "nearest") return anchor ? [anchor] : [];
+  if (effect.target === "all") return [...combat.enemies];
+  if (effect.target === "area") {
+    if (!anchor) return [];
+    return combat.enemies.filter((enemy) => Math.hypot(enemy.x - anchor.x, enemy.y - anchor.y) <= effect.radius);
+  }
+  if (effect.target === "random") {
+    const pool = [...combat.enemies];
+    for (let i = pool.length - 1; i > 0; i -= 1) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [pool[i], pool[j]] = [pool[j], pool[i]];
+    }
+    return pool.slice(0, effect.count);
+  }
+  return [];
+}
+
+function flashAbilityTargets(effect, anchor, targets, tone) {
+  if (effect.target === "area" && anchor) {
+    spawnBlast(anchor.x, anchor.y, effect.radius, tone);
+    return;
+  }
+  for (const enemy of targets) {
+    spawnBlast(enemy.x, enemy.y - 18, 26, tone);
+  }
+}
+
+function applyAbilityEffect(effect, anchor, now) {
+  const ms = (effect.duration || 0) * 1000;
+
+  if (effect.type === "healTent") {
+    const maxHp = getTentMaxHp();
+    if (state.tentHealth >= maxHp) return false;
+    state.tentHealth = Math.min(maxHp, state.tentHealth + maxHp * effect.amount);
+    spawnBlast(TENT_TARGET.x, TENT_TARGET.y - 40, 70, "poison");
+    return true;
+  }
+  if (effect.type === "shieldTent") {
+    combat.shieldUntil = Math.max(combat.shieldUntil, now + ms);
+    spawnBlast(TENT_TARGET.x, TENT_TARGET.y - 40, 90, "holy");
+    return true;
+  }
+  if (effect.type === "crossbowHaste") {
+    combat.hasteFactor = combat.hasteUntil > now ? Math.min(combat.hasteFactor, effect.factor) : effect.factor;
+    combat.hasteUntil = Math.max(combat.hasteUntil, now + ms);
+    spawnBlast(CROSSBOW_POSITION.x, CROSSBOW_POSITION.y, 50, "holy");
+    return true;
+  }
+  if (effect.type === "coinBoost") {
+    combat.coinMultiplier = combat.coinBoostUntil > now ? Math.max(combat.coinMultiplier, effect.multiplier) : effect.multiplier;
+    combat.coinBoostUntil = Math.max(combat.coinBoostUntil, now + ms);
+    return true;
+  }
+  if (effect.type === "coins") {
+    state.coins += effect.amount;
+    return true;
+  }
+  if (effect.type === "summon") {
+    for (let i = 0; i < effect.count; i += 1) spawnUnit(effect.unit);
+    return true;
+  }
+
+  const targets = getAbilityTargets(effect, anchor);
+  if (targets.length === 0) return false;
+
+  if (effect.type === "damage") {
+    flashAbilityTargets(effect, anchor, targets, "fire");
+    for (const enemy of targets) damageEnemy(enemy.id, effect.amount);
+  } else if (effect.type === "freeze") {
+    flashAbilityTargets(effect, anchor, targets, "ice");
+    for (const enemy of targets) enemy.frozenUntil = Math.max(enemy.frozenUntil || 0, now + ms);
+  } else if (effect.type === "slow") {
+    flashAbilityTargets(effect, anchor, targets, "ice");
+    for (const enemy of targets) {
+      enemy.slowFactor = enemy.slowUntil > now ? Math.min(enemy.slowFactor, effect.factor) : effect.factor;
+      enemy.slowUntil = Math.max(enemy.slowUntil || 0, now + ms);
+    }
+  } else if (effect.type === "burn") {
+    flashAbilityTargets(effect, anchor, targets, "poison");
+    for (const enemy of targets) {
+      enemy.burnDps = enemy.burnUntil > now ? Math.max(enemy.burnDps, effect.dps) : effect.dps;
+      enemy.burnUntil = Math.max(enemy.burnUntil || 0, now + ms);
+    }
+  } else if (effect.type === "knockback") {
+    flashAbilityTargets(effect, anchor, targets, "wind");
+    for (const enemy of targets) {
+      const lane = SPAWN_LANES[enemy.laneIndex];
+      enemy.waypointIndex = Math.max(1, Math.min(enemy.waypointIndex, lane.length) - effect.steps);
+      const point = lane[enemy.waypointIndex - 1];
+      enemy.x = point.x;
+      enemy.y = point.y;
+    }
+  }
+  return true;
+}
+
+function castAbility(abilityId) {
+  if (state.screen !== "camp" || state.gameOver || state.paused || !state.run || state.run.outcome) return false;
+  if (!state.profile.equipped.includes(abilityId)) return false;
+
+  const progress = state.profile.abilities[abilityId];
+  if (!progress) return false;
+
+  const now = performance.now();
+  if ((combat.abilityReadyAt[abilityId] || 0) > now) return false;
+
+  const anchorEnemy = findEnemyNearestTent();
+  const anchor = anchorEnemy ? { ...anchorEnemy } : null;
+  let applied = false;
+  for (const effect of getScaledAbilityEffects(abilityId, progress.powerLevel)) {
+    const resolvedAnchor = effect.target === "nearest"
+      ? combat.enemies.find((enemy) => enemy.id === anchor?.id) || null
+      : anchor;
+    applied = applyAbilityEffect(effect, resolvedAnchor, now) || applied;
+  }
+  if (!applied) return false;
+
+  combat.abilityReadyAt[abilityId] = now + getAbilityCooldownMs(abilityId, progress.durationLevel);
+  syncCombatLayer();
   refreshCombatHud();
+  return true;
+}
+
+function updateAbilityEffects(deltaSeconds, now) {
+  const killed = [];
+  for (const enemy of combat.enemies) {
+    if (!(enemy.burnUntil > now)) continue;
+    enemy.health -= enemy.burnDps * deltaSeconds;
+    if (enemy.health <= 0) killed.push(enemy);
+  }
+  for (const enemy of killed) {
+    dropLoot(enemy);
+    removeEnemy(enemy.id);
+  }
+}
+
+function updateTutorial(now) {
+  const run = state.run;
+  if (!run || !run.tutorial || run.iceShotChecked) return;
+  if (combat.waveNumber !== run.wavesToWin || combat.phase !== "attack") return;
+  if (now - combat.attackStartedAt < TUTORIAL_GRANT_DELAY_MS) return;
+
+  run.iceShotChecked = true;
+  if (state.profile.abilities.ice_shot) return;
+
+  grantAbility("ice_shot");
+  run.tutorialPopup = true;
+  setPaused(true);
+  saveAccountProgress();
   render();
+}
+
+function renderAbilityBar() {
+  if (!state.run || state.profile.equipped.length === 0) return "";
+
+  return `
+    <div class="ability-bar" role="toolbar" aria-label="Abilities">
+      ${state.profile.equipped.map((abilityId) => {
+        const def = getAbilityDef(abilityId);
+        return `
+          <button class="ability-button rarity-${def.rarity}" type="button" data-action="cast-ability" data-ability-id="${abilityId}" aria-label="Use ${def.name}">
+            <span class="ability-button-icon">${abilityIconSvg(abilityId)}</span>
+            <span class="ability-button-name">${def.name}</span>
+            <span class="ability-button-cooldown"></span>
+          </button>
+        `;
+      }).join("")}
+    </div>
+  `;
+}
+
+function refreshAbilityBar() {
+  const buttons = document.querySelectorAll(".ability-button");
+  if (buttons.length === 0) return;
+
+  const now = getCombatClock();
+  for (const button of buttons) {
+    const abilityId = button.dataset.abilityId;
+    const progress = state.profile.abilities[abilityId];
+    if (!progress) continue;
+    const remaining = Math.max(0, (combat.abilityReadyAt[abilityId] || 0) - now);
+    const total = getAbilityCooldownMs(abilityId, progress.durationLevel);
+    button.style.setProperty("--cooldown", (remaining / total).toFixed(3));
+    button.classList.toggle("is-cooling", remaining > 0);
+    const label = button.querySelector(".ability-button-cooldown");
+    if (label) label.textContent = remaining > 0 ? `${Math.ceil(remaining / 1000)}` : "";
+  }
+}
+
+function renderRunOverlay() {
+  const run = state.run;
+  if (!run) return "";
+
+  if (run.tutorialPopup) {
+    return `
+      <div class="game-over-overlay">
+        <div class="game-over-panel run-panel">
+          <p class="game-over-kicker">New Ability</p>
+          <h2>You earned Ice Shot!</h2>
+          <span class="run-panel-icon rarity-common">${abilityIconSvg("ice_shot")}</span>
+          <p>Tap Ice Shot at the bottom of the screen to freeze the enemy closest to your base.</p>
+          <button class="auth-button" type="button" data-action="dismiss-tutorial-popup">Got It</button>
+        </div>
+      </div>
+    `;
+  }
+
+  if (run.outcome === "victory") {
+    return `
+      <div class="game-over-overlay">
+        <div class="game-over-panel run-panel is-victory">
+          <p class="game-over-kicker">Victory</p>
+          <h2>Level ${run.level} Cleared</h2>
+          <p class="run-panel-reward">+${run.reward} gold</p>
+          <p>${run.firstClear ? (run.level < LEVEL_COUNT ? `Level ${run.level + 1} is now unlocked.` : "You conquered every level!") : "Replay reward (half gold)."}</p>
+          ${run.tutorial ? `<p class="run-panel-unlock">Abilities and Shop are now unlocked!</p>` : ""}
+          <button class="auth-button" type="button" data-action="return-to-lobby">Back to Lobby</button>
+        </div>
+      </div>
+    `;
+  }
+
+  if (run.outcome === "defeat") {
+    return `
+      <div class="game-over-overlay">
+        <div class="game-over-panel run-panel is-defeat">
+          <p class="game-over-kicker">Defeat</p>
+          <h2>Your Fort Fell</h2>
+          <p>You reached wave ${combat.waveNumber} of ${run.wavesToWin} on level ${run.level}.</p>
+          <button class="auth-button" type="button" data-action="return-to-lobby">Back to Lobby</button>
+        </div>
+      </div>
+    `;
+  }
+
+  return "";
 }
 
 function shiftCombatTimestamps(delta) {
@@ -4788,11 +4950,22 @@ function shiftCombatTimestamps(delta) {
   combat.phaseEndsAt += delta;
   combat.lastSpawnAt += delta;
   combat.crossbowLastFireAt += delta;
+  combat.shieldUntil += delta;
+  combat.hasteUntil += delta;
+  combat.coinBoostUntil += delta;
+  if (combat.attackStartedAt) combat.attackStartedAt += delta;
+
+  for (const abilityId of Object.keys(combat.abilityReadyAt)) {
+    combat.abilityReadyAt[abilityId] += delta;
+  }
 
   for (const enemy of combat.enemies) {
     if (enemy.lastAttackAt) {
       enemy.lastAttackAt += delta;
     }
+    if (enemy.frozenUntil) enemy.frozenUntil += delta;
+    if (enemy.slowUntil) enemy.slowUntil += delta;
+    if (enemy.burnUntil) enemy.burnUntil += delta;
   }
 
   for (const unit of combat.units) {
@@ -4827,9 +5000,11 @@ function getWaveHudText() {
   const phaseLabel = combat.phase === "attack" ? "Attack" : "Peace";
   const remainingMs = Math.max(0, combat.phaseEndsAt - getCombatClock());
   const remainingSec = Math.ceil(remainingMs / 1000);
-  const waveLabel = isBossWave() ? `Boss Wave ${combat.waveNumber}` : `Wave ${combat.waveNumber}`;
+  const waveCount = state.run ? `${combat.waveNumber}/${state.run.wavesToWin}` : `${combat.waveNumber}`;
+  const waveLabel = isBossWave() ? `Boss Wave ${waveCount}` : `Wave ${waveCount}`;
+  const levelLabel = state.run ? `Lv ${state.run.level} · ` : "";
   const pauseLabel = state.paused ? " · Paused" : "";
-  return `${phaseLabel} · ${waveLabel} · ${remainingSec}s${pauseLabel}`;
+  return `${levelLabel}${phaseLabel} · ${waveLabel} · ${remainingSec}s${pauseLabel}`;
 }
 
 function refreshCombatHud() {
@@ -4914,9 +5089,10 @@ function refreshCombatHud() {
 
   const pauseOverlay = document.querySelector(".camp-pause-overlay");
   if (pauseOverlay) {
-    pauseOverlay.hidden = !state.paused;
+    pauseOverlay.hidden = !state.paused || state.shopOpen || Boolean(state.run?.tutorialPopup);
   }
 
+  refreshAbilityBar();
   refreshHealingFirePanel();
 }
 
@@ -6675,7 +6851,7 @@ function renderEnemySvg(enemy, now) {
 
   return `
     <g
-      class="combat-enemy combat-enemy-${enemy.type}${enemy.isBoss ? " combat-enemy-boss" : ""}"
+      class="combat-enemy combat-enemy-${enemy.type}${enemy.isBoss ? " combat-enemy-boss" : ""}${enemy.frozenUntil > now ? " is-frozen" : ""}${enemy.slowUntil > now ? " is-slowed" : ""}${enemy.burnUntil > now ? " is-burning" : ""}"
       transform="translate(${enemy.x} ${enemy.y})"
       data-action="attack-enemy"
       data-enemy-id="${enemy.id}"
@@ -6866,7 +7042,8 @@ function renderWallSvg() {
 
   return `
     <g class="combat-wall" transform="translate(${WALL_POSITION.x} ${WALL_POSITION.y})">
-      ${wallLevelSvg(hpRatio)}
+      <g class="fort-wall-body">${wallLevelSvg(hpRatio)}</g>
+      ${fortWallOrnaments(state.profile.fortStyle, level)}
       <rect x="${-barWidth / 2}" y="${barY}" width="${barWidth}" height="6" rx="3" fill="rgba(3, 10, 22, 0.66)"/>
       <rect x="${-barWidth / 2}" y="${barY}" width="${barWidth * hpRatio}" height="6" rx="3" fill="${enemyHealthColor(hpRatio)}"/>
     </g>
@@ -6920,11 +7097,13 @@ function renderBlastSvg(blast, now) {
   const radius = blast.radius * (0.35 + 0.65 * t);
   const fade = 1 - t;
 
+  const palette = BLAST_TONES[blast.tone] || BLAST_TONES.fire;
+
   return `
     <g class="combat-blast" transform="translate(${blast.x} ${blast.y})" opacity="${fade.toFixed(3)}">
-      <circle cx="0" cy="0" r="${radius.toFixed(1)}" fill="rgba(251, 191, 36, 0.28)" stroke="#f59e0b" stroke-width="3"/>
-      <circle cx="0" cy="0" r="${(radius * 0.55).toFixed(1)}" fill="rgba(254, 243, 199, 0.5)"/>
-      <circle cx="0" cy="0" r="${(radius * 0.22).toFixed(1)}" fill="#fef3c7"/>
+      <circle cx="0" cy="0" r="${radius.toFixed(1)}" fill="${palette.outer}" stroke="${palette.stroke}" stroke-width="3"/>
+      <circle cx="0" cy="0" r="${(radius * 0.55).toFixed(1)}" fill="${palette.mid}"/>
+      <circle cx="0" cy="0" r="${(radius * 0.22).toFixed(1)}" fill="${palette.core}"/>
     </g>
   `;
 }
@@ -6943,7 +7122,7 @@ function syncCombatLayer() {
 }
 
 function updateCombat(now) {
-  if (state.gameOver) return;
+  if (state.gameOver || state.run?.outcome) return;
 
   if (state.tentHealth <= 0) {
     handleGameOver();
@@ -6955,6 +7134,9 @@ function updateCombat(now) {
     : 0.016;
 
   updateWaveTiming(now);
+  if (state.run?.outcome) return;
+  updateTutorial(now);
+  updateAbilityEffects(deltaSeconds, now);
   updateCrossbowAim(deltaSeconds);
   updateCrossbow(now);
   updateBolts(deltaSeconds);
@@ -6972,6 +7154,11 @@ function combatLoop(now, loopId) {
   if (!combat.loopRunning || loopId !== combatLoopId) return;
 
   if (state.screen !== "camp") {
+    stopCombatLoop();
+    return;
+  }
+
+  if (state.run?.outcome) {
     stopCombatLoop();
     return;
   }
@@ -7440,7 +7627,7 @@ function renderTentUpgradeButton() {
 function renderCamp() {
   template(`
     <div class="camp-viewport">
-    <svg class="camp-scene" viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Your base at the end of the main road, with four roads leading away past a river, tents, farms and scattered trees">
+    <svg class="camp-scene fort-style-${state.profile.fortStyle}" viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Your base at the end of the main road, with four roads leading away past a river, tents, farms and scattered trees">
       ${sceneDefs()}
       <rect class="grass-base" x="0" y="0" width="1600" height="1000"/>
       ${distantHills()}
@@ -7480,21 +7667,13 @@ function renderCamp() {
     <button class="crossbow-hit${state.crossbowPanelOpen ? " is-active" : ""}" type="button" data-action="select-crossbow" aria-label="Select crossbow" aria-pressed="${state.crossbowPanelOpen}"></button>
     ${renderBuildHitButtons()}
     ${renderTentUpgradeButton()}
-    <div class="camp-pause-overlay" ${state.paused ? "" : "hidden"} aria-hidden="${state.paused ? "false" : "true"}">
+    <div class="camp-pause-overlay" ${state.paused && !state.shopOpen && !state.run?.tutorialPopup ? "" : "hidden"} aria-hidden="${state.paused ? "false" : "true"}">
       <p class="camp-pause-label">Paused</p>
+      <button class="auth-button leave-level-button" type="button" data-action="leave-level">Leave Level</button>
     </div>
-    ${state.gameOver ? `
-      <div class="game-over-overlay">
-        <div class="game-over-panel">
-          <p class="game-over-kicker">Defeat</p>
-          <h2>Game Over</h2>
-          <p>Your base was destroyed. Coins, gems, buildings, and wave progress have been reset.</p>
-          <p class="game-over-start">Starting fresh at Wave 1 with ${STARTING_COINS} coin.</p>
-          <button class="auth-button" type="button" data-action="dismiss-game-over">Start Again</button>
-        </div>
-      </div>
-    ` : ""}
+    ${renderRunOverlay()}
     </div>
+    ${renderAbilityBar()}
     <div class="camp-hud">
       <div class="camp-hud-identity">
         <span class="camp-hud-crest">${crestSvg()}</span>
@@ -7559,7 +7738,6 @@ function renderCamp() {
           </button>
           ${renderShopPanel()}
         </div>
-        <button class="camp-hud-button" type="button" data-action="show-sign-in">Sign Out</button>
       </div>
     </div>
   `, "camp-screen");
@@ -7572,9 +7750,29 @@ function enterCastle(username, password, savedGame) {
   stopCombatLoop();
   state.username = username;
   state.password = password;
-  state.screen = "camp";
   state.error = "";
   state.success = "";
+  state.profile = normalizeProfile(savedGame?.profile);
+  state.run = null;
+  openLobby();
+  writeLocalBackup(username, password, serializeGameSave());
+  startAutoSave();
+}
+
+function resetRunState() {
+  state.coins = STARTING_COINS;
+  state.gems = 0;
+  state.tentLevel = 1;
+  state.tentHealth = getTentMaxHp();
+  state.crossbow = createDefaultCrossbow();
+  state.wall = null;
+  state.buildings = [];
+  state.healingFire = false;
+  state.mine = false;
+  state.windmill = false;
+  state.paddock = false;
+  state.gameOver = false;
+  state.paused = false;
   state.tentUpgradeOpen = false;
   state.crossbowPanelOpen = false;
   state.wallPanelOpen = false;
@@ -7582,40 +7780,89 @@ function enterCastle(username, password, savedGame) {
   state.shopOpen = false;
   shopPausedGame = false;
   state.buildPanelSlot = null;
+  combat.pauseStartedAt = 0;
+  resetCombatState();
+}
 
-  if (savedGame) {
-    applyGameSave(savedGame);
-  } else {
-    state.coins = STARTING_COINS;
-    state.gems = 0;
-    state.tentLevel = 1;
-    state.tentHealth = getTentMaxHp();
-    state.crossbow = createDefaultCrossbow();
-    state.wall = null;
-    state.buildings = [];
-    state.gameOver = false;
-    state.paused = false;
-    combat.pauseStartedAt = 0;
-    resetCombatState();
-  }
+function getWavesToWin(level) {
+  return 15 + Math.floor(((level - 1) * 25) / 99);
+}
 
-  writeLocalBackup(username, password, savedGame ?? null);
+function getLevelReward(level) {
+  return 80 + 20 * level;
+}
 
+function getLevelScale() {
+  const level = state.run ? state.run.level : 1;
+  return {
+    health: 1 + (level - 1) * 0.05,
+    damage: 1 + (level - 1) * 0.03,
+    speed: 1 + (level - 1) * 0.004,
+    spawnRate: 1 + (level - 1) * 0.01
+  };
+}
+
+function startLevelRun(level) {
+  stopCombatLoop();
+  resetRunState();
+  state.run = {
+    level,
+    wavesToWin: getWavesToWin(level),
+    tutorial: !state.profile.tutorialDone,
+    tutorialPopup: false,
+    outcome: null,
+    reward: 0,
+    firstClear: false
+  };
+  state.screen = "camp";
   render();
-  startCombatLoop(Boolean(savedGame));
-  startAutoSave();
+  startCombatLoop(false);
+}
+
+function handleLevelVictory() {
+  const run = state.run;
+  if (!run || run.outcome) return;
+
+  const profile = state.profile;
+  const firstClear = !profile.clearedLevels.includes(run.level);
+  const fullReward = getLevelReward(run.level);
+  run.reward = firstClear ? fullReward : Math.floor(fullReward / 2);
+  run.firstClear = firstClear;
+  run.outcome = "victory";
+  profile.gold += run.reward;
+  if (firstClear) profile.clearedLevels.push(run.level);
+  if (run.tutorial && !profile.abilities.ice_shot) grantAbility("ice_shot");
+  profile.highestUnlockedLevel = Math.min(LEVEL_COUNT, Math.max(profile.highestUnlockedLevel, run.level + 1));
+  if (run.tutorial) profile.tutorialDone = true;
+  combat.enemies = [];
+  combat.bolts = [];
+  saveAccountProgress();
+  render();
+}
+
+function returnToLobby() {
+  stopCombatLoop();
+  state.run = null;
+  state.gameOver = false;
+  state.paused = false;
+  combat.pauseStartedAt = 0;
+  openLobby();
+  saveAccountProgress();
 }
 
 function render() {
   if (state.screen === "loading") return renderStudioIntro();
   if (state.screen === "sign-in") return renderSignIn();
   if (state.screen === "create-account") return renderCreateAccount();
+  if (state.screen === "lobby") return renderLobby();
   if (state.screen === "camp") return renderCamp();
 }
 
 app.addEventListener("click", (event) => {
   const actionTarget = event.target.closest("[data-action]");
   if (!actionTarget) return;
+
+  if (handleLobbyAction(actionTarget.dataset.action, actionTarget, event)) return;
 
   if (actionTarget.dataset.action === "toggle-password") {
     const input = actionTarget.closest(".auth-input-wrap").querySelector("input");
@@ -7804,16 +8051,32 @@ app.addEventListener("click", (event) => {
     return;
   }
 
-  if (actionTarget.dataset.action === "dismiss-game-over") {
-    dismissGameOver();
+  if (actionTarget.dataset.action === "return-to-lobby" || actionTarget.dataset.action === "leave-level") {
+    event.stopPropagation();
+    returnToLobby();
+    return;
+  }
+
+  if (actionTarget.dataset.action === "dismiss-tutorial-popup") {
+    event.stopPropagation();
+    if (!state.run) return;
+    state.run.tutorialPopup = false;
+    render();
+    setPaused(false);
     if (state.screen === "camp" && !combat.loopRunning) {
       startCombatLoop(true);
     }
     return;
   }
 
+  if (actionTarget.dataset.action === "cast-ability") {
+    event.stopPropagation();
+    castAbility(actionTarget.dataset.abilityId);
+    return;
+  }
+
   if (actionTarget.dataset.action === "toggle-pause") {
-    if (state.gameOver) return;
+    if (state.gameOver || state.run?.outcome || state.run?.tutorialPopup) return;
     event.stopPropagation();
     setPaused(!state.paused);
     return;
@@ -7875,6 +8138,12 @@ app.addEventListener("click", (event) => {
     state.screen = "sign-in";
     state.username = "";
     state.password = "";
+    state.run = null;
+    state.gameOver = false;
+    state.paused = false;
+    state.dailyOpen = false;
+    state.packReveal = null;
+    state.selectedAbility = null;
     state.tentUpgradeOpen = false;
     state.crossbowPanelOpen = false;
     state.wallPanelOpen = false;

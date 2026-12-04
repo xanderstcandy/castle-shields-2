@@ -4754,3 +4754,1290 @@ body:has(.camp-screen) {
     justify-content: center;
   }
 }
+
+.camp-pause-overlay {
+  align-content: center;
+  gap: 16px;
+}
+
+.leave-level-button {
+  pointer-events: auto;
+  min-width: 170px;
+}
+
+.run-panel.is-victory {
+  border-color: rgba(250, 204, 21, 0.55);
+  background:
+    radial-gradient(circle at 18% 10%, rgba(250, 204, 21, 0.24), transparent 14rem),
+    radial-gradient(circle at 88% 18%, rgba(56, 189, 248, 0.16), transparent 12rem),
+    rgba(7, 14, 31, 0.96);
+}
+
+.run-panel.is-victory .game-over-kicker {
+  color: #fde68a;
+}
+
+.run-panel.is-victory h2 {
+  color: #fef3c7;
+}
+
+.run-panel h2 {
+  font-size: clamp(1.9rem, 5vw, 2.8rem);
+}
+
+.run-panel-reward {
+  color: #fde047 !important;
+  font-size: 1.6rem;
+  font-weight: 900;
+}
+
+.run-panel-unlock {
+  color: #86efac !important;
+  font-weight: 800;
+}
+
+.run-panel-icon {
+  justify-self: center;
+  display: grid;
+  place-items: center;
+  width: 76px;
+  height: 76px;
+  border-radius: 20px;
+  background: rgba(148, 163, 184, 0.14);
+  box-shadow: inset 0 0 0 2px currentColor;
+}
+
+.run-panel-icon .ability-icon {
+  width: 46px;
+  height: 46px;
+}
+
+/* Rarity colors */
+.rarity-common { color: #cbd5e1; --rarity: #94a3b8; }
+.rarity-rare { color: #7dd3fc; --rarity: #38bdf8; }
+.rarity-epic { color: #d8b4fe; --rarity: #a855f7; }
+.rarity-legendary { color: #fde047; --rarity: #f59e0b; }
+
+/* In-run ability bar */
+.ability-bar {
+  position: absolute;
+  left: max(18px, env(safe-area-inset-left));
+  bottom: max(18px, env(safe-area-inset-bottom));
+  z-index: 6;
+  display: flex;
+  gap: 10px;
+  padding: 10px 12px;
+  border: 1px solid rgba(148, 190, 255, 0.24);
+  border-radius: 20px;
+  background: linear-gradient(180deg, rgba(9, 22, 44, 0.86), rgba(4, 11, 26, 0.92));
+  box-shadow: 0 18px 40px rgba(2, 8, 20, 0.48);
+}
+
+.ability-button {
+  --cooldown: 0;
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  width: 78px;
+  padding: 8px 4px 6px;
+  overflow: hidden;
+  border-radius: 14px;
+  background: rgba(15, 23, 42, 0.9);
+  box-shadow: inset 0 0 0 2px var(--rarity);
+  transition: transform 140ms ease;
+}
+
+.ability-button:hover:not(.is-cooling) {
+  transform: translateY(-2px);
+}
+
+.ability-button::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: conic-gradient(rgba(2, 6, 23, 0.72) calc(var(--cooldown) * 360deg), transparent 0);
+  pointer-events: none;
+}
+
+.ability-button-icon .ability-icon {
+  width: 34px;
+  height: 34px;
+}
+
+.ability-button-name {
+  color: #e2e8f0;
+  font-size: 0.66rem;
+  font-weight: 800;
+  line-height: 1.1;
+  text-align: center;
+}
+
+.ability-button-cooldown {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  color: #fff;
+  font-size: 1.4rem;
+  font-weight: 900;
+  text-shadow: 0 2px 6px rgba(0, 0, 0, 0.8);
+  pointer-events: none;
+}
+
+.ability-button.is-cooling {
+  cursor: default;
+}
+
+/* Enemy status effects */
+.combat-enemy.is-frozen .combat-enemy-figure {
+  filter: saturate(0.3) brightness(1.35) hue-rotate(170deg) drop-shadow(0 0 6px rgba(125, 211, 252, 0.95));
+}
+
+.combat-enemy.is-slowed:not(.is-frozen) .combat-enemy-figure {
+  filter: drop-shadow(0 0 5px rgba(56, 189, 248, 0.75)) drop-shadow(0 3px 3px rgba(3, 12, 6, 0.4));
+}
+
+.combat-enemy.is-burning:not(.is-frozen) .combat-enemy-figure {
+  filter: drop-shadow(0 0 5px rgba(249, 115, 22, 0.9)) drop-shadow(0 3px 3px rgba(3, 12, 6, 0.4));
+}
+
+/* Lobby */
+.app:has(.lobby-screen) {
+  width: min(1200px, calc(100vw - 24px));
+  padding: 12px 0;
+}
+
+.lobby-screen {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-height: calc(100vh - 24px);
+  padding: 18px 20px 0;
+  overflow: hidden;
+  background:
+    radial-gradient(circle at 50% 30%, rgba(74, 222, 128, 0.14), transparent 26rem),
+    linear-gradient(180deg, rgba(10, 24, 48, 0.92), rgba(5, 12, 28, 0.96));
+}
+
+.lobby-defs {
+  position: absolute;
+  width: 0;
+  height: 0;
+}
+
+.lobby-top {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 12px;
+}
+
+.lobby-top-right {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 10px;
+}
+
+.lobby-calendar {
+  position: relative;
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 8px 12px;
+  border-radius: 16px;
+  color: #fef3c7;
+  background: rgba(148, 190, 255, 0.12);
+  box-shadow: inset 0 0 0 1px rgba(148, 190, 255, 0.32);
+  font-size: 0.72rem;
+  font-weight: 900;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.lobby-calendar svg {
+  width: 36px;
+  height: 36px;
+}
+
+.lobby-calendar-badge {
+  position: absolute;
+  top: 6px;
+  right: 8px;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: #ef4444;
+  box-shadow: 0 0 0 3px rgba(15, 23, 42, 0.9);
+  animation: lobbyPulse 1.4s ease-in-out infinite;
+}
+
+@keyframes lobbyPulse {
+  50% { transform: scale(1.25); }
+}
+
+.lobby-title {
+  display: grid;
+  justify-items: center;
+  gap: 2px;
+}
+
+.lobby-title-name {
+  color: #fcd34d;
+  font-size: 0.78rem;
+  font-weight: 900;
+  letter-spacing: 0.26em;
+  text-transform: uppercase;
+}
+
+.lobby-title-user {
+  font-size: 1.15rem;
+  font-weight: 800;
+}
+
+.lobby-gold {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 14px 5px 6px;
+  border-radius: 999px;
+  background: rgba(4, 11, 26, 0.78);
+  box-shadow: inset 0 0 0 1px rgba(250, 204, 21, 0.4);
+  color: #fde68a;
+  font-size: 1.05rem;
+  font-weight: 900;
+}
+
+.lobby-signout,
+.lobby-back,
+.lobby-toggle-view {
+  padding: 9px 16px;
+  border-radius: 12px;
+  color: #dbeafe;
+  background: rgba(148, 190, 255, 0.12);
+  box-shadow: inset 0 0 0 1px rgba(148, 190, 255, 0.32);
+  font-size: 0.85rem;
+  font-weight: 800;
+}
+
+.lobby-toggle-view {
+  color: #fef3c7;
+  background: rgba(251, 191, 36, 0.16);
+  box-shadow: inset 0 0 0 1px rgba(251, 191, 36, 0.5);
+}
+
+.lobby-notice {
+  margin: 0;
+  align-self: center;
+  padding: 8px 16px;
+  border-radius: 999px;
+  color: #fef3c7;
+  background: rgba(251, 191, 36, 0.14);
+  box-shadow: inset 0 0 0 1px rgba(251, 191, 36, 0.45);
+  font-weight: 700;
+}
+
+.lobby-body {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding-bottom: 12px;
+}
+
+.lobby-nav {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  margin: 0 -20px;
+  padding: 12px 20px 16px;
+  border-top: 1px solid rgba(148, 190, 255, 0.2);
+  background: rgba(3, 8, 20, 0.7);
+}
+
+.lobby-nav-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 14px 10px;
+  border-radius: 16px;
+  color: #dbeafe;
+  background: rgba(148, 190, 255, 0.1);
+  box-shadow: inset 0 0 0 1px rgba(148, 190, 255, 0.28);
+  font-size: 1rem;
+  font-weight: 900;
+}
+
+.lobby-nav-button.is-active {
+  color: #04121f;
+  background: linear-gradient(135deg, #7dd3fc 0%, #38bdf8 46%, #22d3ee 100%);
+}
+
+.lobby-nav-button.is-locked {
+  color: #64748b;
+  background: rgba(30, 41, 59, 0.6);
+}
+
+.lock-icon {
+  width: 18px;
+  height: 18px;
+}
+
+.lobby-home {
+  display: grid;
+  justify-items: center;
+  gap: 18px;
+  padding-top: 8px;
+}
+
+.lobby-showcase {
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  width: min(100%, 560px);
+}
+
+.lobby-tent {
+  width: 100%;
+  max-height: 46vh;
+  filter: drop-shadow(0 18px 24px rgba(0, 0, 0, 0.45));
+}
+
+.lobby-showcase-label {
+  margin: 0;
+  color: var(--muted);
+  font-weight: 700;
+}
+
+.lobby-play {
+  min-width: 240px;
+  padding: 20px 40px;
+  border-radius: 22px;
+  color: #1c1203;
+  background: linear-gradient(135deg, #fde68a 0%, #fbbf24 50%, #f59e0b 100%);
+  box-shadow: 0 16px 34px rgba(245, 158, 11, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.6);
+  font-size: 1.7rem;
+  font-weight: 900;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  transition: transform 160ms ease;
+}
+
+.lobby-play:hover {
+  transform: translateY(-3px) scale(1.02);
+}
+
+.lobby-hint {
+  margin: 0;
+  color: var(--muted);
+}
+
+.lobby-section-head {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px 16px;
+  margin-bottom: 14px;
+}
+
+.lobby-section-head h2 {
+  margin: 0;
+  font-size: 1.6rem;
+}
+
+.lobby-section-head .lobby-toggle-view {
+  margin-left: auto;
+}
+
+.lobby-section-sub {
+  margin: 0 0 12px;
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+.lobby-section-head .lobby-section-sub {
+  margin: 0;
+}
+
+.level-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
+  gap: 10px;
+}
+
+.level-tile {
+  --heat: 0;
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  padding: 12px 6px;
+  border-radius: 14px;
+  color: #f8fafc;
+  background: linear-gradient(160deg,
+    hsl(calc(140 - var(--heat) * 140) 60% 34%),
+    hsl(calc(140 - var(--heat) * 140) 70% 20%));
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.18);
+  transition: transform 140ms ease;
+}
+
+.level-tile:hover:not(:disabled) {
+  transform: translateY(-2px);
+}
+
+.level-tile.is-locked {
+  color: #64748b;
+  background: rgba(30, 41, 59, 0.7);
+  cursor: not-allowed;
+}
+
+.level-tile.is-cleared {
+  box-shadow: inset 0 0 0 2px #facc15;
+}
+
+.level-tile-number {
+  font-size: 1.5rem;
+  font-weight: 900;
+}
+
+.level-tile-meta {
+  font-size: 0.68rem;
+  font-weight: 700;
+  opacity: 0.9;
+}
+
+.level-tile-check {
+  position: absolute;
+  top: 4px;
+  right: 8px;
+  color: #facc15;
+  font-weight: 900;
+}
+
+.ability-slots {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+.ability-slot {
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 4px;
+  min-height: 96px;
+  padding: 8px;
+  border-radius: 16px;
+  background: rgba(15, 23, 42, 0.8);
+  box-shadow: inset 0 0 0 2px var(--rarity, rgba(148, 190, 255, 0.3));
+  font-size: 0.8rem;
+  font-weight: 800;
+}
+
+.ability-slot span:last-child {
+  color: #e2e8f0;
+}
+
+.ability-slot.is-empty {
+  color: #64748b;
+  box-shadow: inset 0 0 0 2px rgba(148, 190, 255, 0.25);
+  border: 2px dashed rgba(148, 190, 255, 0.25);
+}
+
+.ability-slot.is-buyable {
+  color: #fde68a;
+  background: rgba(251, 191, 36, 0.1);
+  box-shadow: inset 0 0 0 2px rgba(251, 191, 36, 0.5);
+}
+
+.ability-slot.is-locked {
+  color: #475569;
+  background: rgba(15, 23, 42, 0.5);
+}
+
+.ability-slot-plus {
+  font-size: 2rem;
+  line-height: 1;
+}
+
+.ability-card-icon .ability-icon {
+  width: 38px;
+  height: 38px;
+}
+
+.ability-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(118px, 1fr));
+  gap: 10px;
+}
+
+.ability-card {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  padding: 12px 8px;
+  border-radius: 16px;
+  background: linear-gradient(180deg, rgba(30, 41, 59, 0.9), rgba(15, 23, 42, 0.95));
+  box-shadow: inset 0 0 0 2px var(--rarity);
+  transition: transform 140ms ease;
+}
+
+button.ability-card:hover {
+  transform: translateY(-2px);
+}
+
+.ability-card.is-unowned {
+  opacity: 0.32;
+  filter: grayscale(0.8);
+}
+
+.ability-card.is-equipped {
+  background: linear-gradient(180deg, rgba(14, 116, 144, 0.5), rgba(15, 23, 42, 0.95));
+}
+
+.ability-card-name {
+  color: #f8fafc;
+  font-size: 0.82rem;
+  font-weight: 800;
+  text-align: center;
+}
+
+.ability-card-meta {
+  color: #94a3b8;
+  font-size: 0.7rem;
+  font-weight: 700;
+}
+
+.ability-card-badge {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  padding: 2px 6px;
+  border-radius: 999px;
+  color: #04121f;
+  background: #22d3ee;
+  font-size: 0.58rem;
+  font-weight: 900;
+  text-transform: uppercase;
+}
+
+.lobby-small-button {
+  padding: 9px 16px;
+  border-radius: 12px;
+  color: #04121f;
+  background: linear-gradient(135deg, #7dd3fc, #22d3ee);
+  font-size: 0.85rem;
+  font-weight: 900;
+}
+
+.lobby-small-button.is-buy {
+  color: #1c1203;
+  background: linear-gradient(135deg, #fde68a, #f59e0b);
+}
+
+.lobby-small-button.is-broke {
+  filter: grayscale(0.7) brightness(0.8);
+}
+
+.lobby-small-button:disabled {
+  color: #94a3b8;
+  background: rgba(51, 65, 85, 0.8);
+  cursor: default;
+}
+
+.fort-grid,
+.pack-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 14px;
+}
+
+.fort-card,
+.pack-card {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  gap: 8px;
+  padding: 16px;
+  border-radius: 20px;
+  background: linear-gradient(180deg, rgba(30, 41, 59, 0.9), rgba(15, 23, 42, 0.95));
+  box-shadow: inset 0 0 0 1px rgba(148, 190, 255, 0.24);
+  text-align: center;
+}
+
+.fort-card.is-selected {
+  box-shadow: inset 0 0 0 2px #facc15;
+}
+
+.fort-card h3,
+.pack-card h3 {
+  margin: 0;
+  color: #f8fafc;
+  font-size: 1.1rem;
+}
+
+.fort-card p,
+.pack-card p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+
+.fort-card-art {
+  width: 100%;
+  height: 150px;
+}
+
+.fort-card-state {
+  color: #facc15;
+  font-weight: 900;
+}
+
+.pack-card {
+  box-shadow: inset 0 0 0 2px var(--rarity);
+}
+
+.pack-card-count {
+  display: grid;
+  place-items: center;
+  width: 64px;
+  height: 64px;
+  border-radius: 16px;
+  color: currentColor;
+  background: rgba(15, 23, 42, 0.9);
+  box-shadow: inset 0 0 0 2px var(--rarity), 0 10px 20px rgba(0, 0, 0, 0.3);
+  font-size: 1.5rem;
+  font-weight: 900;
+}
+
+.pack-card.is-deal {
+  background: linear-gradient(180deg, rgba(120, 53, 15, 0.7), rgba(15, 23, 42, 0.95));
+}
+
+.pack-card-ribbon {
+  padding: 4px 12px;
+  border-radius: 999px;
+  color: #1c1203;
+  background: #fde047;
+  font-size: 0.72rem;
+  font-weight: 900;
+  text-transform: uppercase;
+}
+
+.pack-odds {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 4px;
+}
+
+.odds-chip {
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: rgba(15, 23, 42, 0.85);
+  box-shadow: inset 0 0 0 1px var(--rarity);
+  font-size: 0.68rem;
+  font-weight: 800;
+}
+
+.pack-card .pack-note {
+  color: #fde68a;
+  font-size: 0.75rem;
+}
+
+.lobby-modal {
+  position: absolute;
+  inset: 0;
+  z-index: 20;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  background: rgba(2, 6, 23, 0.78);
+  backdrop-filter: blur(4px);
+}
+
+.lobby-modal-panel {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: 14px;
+  width: min(100%, 640px);
+  max-height: 100%;
+  overflow-y: auto;
+  padding: 26px;
+  border: 1px solid rgba(148, 190, 255, 0.3);
+  border-radius: 24px;
+  background: rgba(7, 14, 31, 0.97);
+  text-align: center;
+}
+
+.lobby-modal-panel h2 {
+  margin: 0;
+  color: #f8fafc;
+}
+
+.lobby-modal-close {
+  position: absolute;
+  top: 10px;
+  right: 12px;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  color: #e2e8f0;
+  background: rgba(148, 190, 255, 0.14);
+  font-size: 1.4rem;
+  line-height: 1;
+}
+
+.daily-grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 8px;
+  width: 100%;
+}
+
+.daily-tile {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 4px;
+  min-height: 112px;
+  padding: 8px 4px;
+  border-radius: 14px;
+  background: rgba(30, 41, 59, 0.85);
+  box-shadow: inset 0 0 0 1px rgba(148, 190, 255, 0.2);
+}
+
+.daily-tile.is-current {
+  box-shadow: inset 0 0 0 2px #facc15, 0 0 18px rgba(250, 204, 21, 0.3);
+}
+
+.daily-tile.is-claimed {
+  opacity: 0.5;
+}
+
+.daily-tile.is-final {
+  background: linear-gradient(180deg, rgba(88, 28, 135, 0.6), rgba(30, 41, 59, 0.9));
+}
+
+.daily-day {
+  color: var(--muted);
+  font-size: 0.7rem;
+  font-weight: 900;
+  text-transform: uppercase;
+}
+
+.daily-amount {
+  color: #fde68a;
+  font-size: 0.85rem;
+  font-weight: 900;
+}
+
+.daily-pack {
+  color: #d8b4fe;
+}
+
+.daily-pack .ability-icon {
+  width: 34px;
+  height: 34px;
+}
+
+.daily-check {
+  position: absolute;
+  top: 4px;
+  right: 6px;
+  color: #86efac;
+  font-weight: 900;
+}
+
+.daily-note {
+  margin: 0;
+  color: var(--muted);
+}
+
+.daily-note.is-warning {
+  color: #fca5a5;
+}
+
+.reveal-grid {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px;
+}
+
+.reveal-card {
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+  width: 160px;
+  padding: 18px 10px;
+  border-radius: 18px;
+  background: radial-gradient(circle at 50% 30%, rgba(255, 255, 255, 0.12), rgba(15, 23, 42, 0.95) 70%);
+  box-shadow: inset 0 0 0 2px var(--rarity), 0 0 26px color-mix(in srgb, var(--rarity) 45%, transparent);
+  animation: revealFlip 600ms cubic-bezier(0.2, 0.8, 0.3, 1.2) both;
+  animation-delay: var(--delay);
+}
+
+@keyframes revealFlip {
+  from { opacity: 0; transform: rotateY(90deg) scale(0.7); }
+  to { opacity: 1; transform: rotateY(0) scale(1); }
+}
+
+.reveal-card .ability-icon {
+  width: 56px;
+  height: 56px;
+}
+
+.reveal-card-rarity {
+  font-size: 0.72rem;
+  font-weight: 900;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.reveal-card-name {
+  color: #f8fafc;
+  font-weight: 900;
+}
+
+.reveal-card-note {
+  color: #fde68a;
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+
+.reveal-deal {
+  margin: 0;
+  color: #fde047;
+  font-weight: 800;
+}
+
+.ability-detail-icon .ability-icon {
+  width: 64px;
+  height: 64px;
+}
+
+.ability-detail-rarity {
+  margin: 0;
+  font-size: 0.75rem;
+  font-weight: 900;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+}
+
+.ability-detail-blurb {
+  margin: 0;
+  color: var(--muted);
+}
+
+.ability-detail-effects {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  color: #e2e8f0;
+  font-weight: 700;
+  line-height: 1.6;
+}
+
+.upgrade-tracks {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  width: 100%;
+}
+
+.upgrade-track {
+  display: grid;
+  gap: 8px;
+  padding: 14px;
+  border-radius: 16px;
+  background: rgba(30, 41, 59, 0.8);
+  text-align: left;
+}
+
+.upgrade-track-head {
+  display: flex;
+  justify-content: space-between;
+  color: #f8fafc;
+  font-weight: 900;
+}
+
+.upgrade-track-level {
+  color: var(--muted);
+}
+
+.upgrade-pips {
+  display: grid;
+  grid-template-columns: repeat(10, 1fr);
+  gap: 3px;
+}
+
+.upgrade-pips span {
+  height: 6px;
+  border-radius: 3px;
+  background: rgba(148, 163, 184, 0.25);
+}
+
+.upgrade-pips span.is-on {
+  background: var(--rarity);
+}
+
+.upgrade-preview {
+  margin: 0;
+  min-height: 2.4em;
+  color: var(--muted);
+  font-size: 0.78rem;
+}
+
+@media (max-width: 720px) {
+  .lobby-top {
+    grid-template-columns: auto 1fr;
+  }
+
+  .lobby-title {
+    display: none;
+  }
+
+  .ability-slots {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .daily-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  .upgrade-tracks {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Fort styles: restyled materials */
+.fort-style-stone .tent-front,
+.fort-style-stone .cabin-wall-front,
+.fort-style-stone .cabin-log,
+.fort-style-stone .house-wall-front,
+.fort-style-stone .house-upper,
+.fort-style-stone .tower-wall-front,
+.fort-style-stone .bailey-wall-front,
+.fort-style-stone .palisade-log { fill: #7c8491; }
+.fort-style-stone .tent-side,
+.fort-style-stone .cabin-wall-side,
+.fort-style-stone .house-wall-side,
+.fort-style-stone .tower-wall-side,
+.fort-style-stone .bailey-wall-side { fill: #5b626e; }
+.fort-style-stone .tent-side-dark,
+.fort-style-stone .cabin-roof-face,
+.fort-style-stone .house-roof-face,
+.fort-style-stone .citadel-roof,
+.fort-style-stone .bailey-turret-cap { fill: #3f4652; }
+.fort-style-stone .cabin-roof-side,
+.fort-style-stone .house-roof-side,
+.fort-style-stone .citadel-roof-shade { fill: #2d333d; }
+.fort-style-stone .banner-cloth,
+.fort-style-stone .tent-flag-cloth { fill: #475569; }
+.fort-style-stone .palisade-tip,
+.fort-style-stone .palisade-band { fill: #374151; }
+.fort-style-stone .fort-wall-body { filter: saturate(0.2) brightness(0.92); }
+
+.fort-style-frost .tent-front,
+.fort-style-frost .cabin-wall-front,
+.fort-style-frost .cabin-log,
+.fort-style-frost .house-wall-front,
+.fort-style-frost .house-upper,
+.fort-style-frost .tower-wall-front,
+.fort-style-frost .bailey-wall-front,
+.fort-style-frost .palisade-log { fill: #c7e9fb; }
+.fort-style-frost .tent-side,
+.fort-style-frost .cabin-wall-side,
+.fort-style-frost .house-wall-side,
+.fort-style-frost .tower-wall-side,
+.fort-style-frost .bailey-wall-side { fill: #8ccbee; }
+.fort-style-frost .tent-side-dark,
+.fort-style-frost .cabin-roof-face,
+.fort-style-frost .house-roof-face,
+.fort-style-frost .citadel-roof,
+.fort-style-frost .bailey-turret-cap { fill: #f8fdff; }
+.fort-style-frost .cabin-roof-side,
+.fort-style-frost .house-roof-side,
+.fort-style-frost .citadel-roof-shade { fill: #d6eefb; }
+.fort-style-frost .banner-cloth,
+.fort-style-frost .tent-flag-cloth { fill: #38bdf8; }
+.fort-style-frost .palisade-tip,
+.fort-style-frost .palisade-band { fill: #e0f2fe; }
+.fort-style-frost .fort-wall-body { filter: saturate(0.4) hue-rotate(170deg) brightness(1.45); }
+
+.fort-style-desert .tent-front,
+.fort-style-desert .cabin-wall-front,
+.fort-style-desert .cabin-log,
+.fort-style-desert .house-wall-front,
+.fort-style-desert .house-upper,
+.fort-style-desert .tower-wall-front,
+.fort-style-desert .bailey-wall-front,
+.fort-style-desert .palisade-log { fill: #e3b873; }
+.fort-style-desert .tent-side,
+.fort-style-desert .cabin-wall-side,
+.fort-style-desert .house-wall-side,
+.fort-style-desert .tower-wall-side,
+.fort-style-desert .bailey-wall-side { fill: #c4914a; }
+.fort-style-desert .tent-side-dark,
+.fort-style-desert .cabin-roof-face,
+.fort-style-desert .house-roof-face,
+.fort-style-desert .citadel-roof,
+.fort-style-desert .bailey-turret-cap { fill: #1f8a8a; }
+.fort-style-desert .cabin-roof-side,
+.fort-style-desert .house-roof-side,
+.fort-style-desert .citadel-roof-shade { fill: #146464; }
+.fort-style-desert .banner-cloth,
+.fort-style-desert .tent-flag-cloth { fill: #0d9488; }
+.fort-style-desert .palisade-tip,
+.fort-style-desert .palisade-band { fill: #a16207; }
+.fort-style-desert .fort-wall-body { filter: sepia(0.7) saturate(1.3) brightness(1.15); }
+
+.fort-style-shadow .tent-front,
+.fort-style-shadow .cabin-wall-front,
+.fort-style-shadow .cabin-log,
+.fort-style-shadow .house-wall-front,
+.fort-style-shadow .house-upper,
+.fort-style-shadow .tower-wall-front,
+.fort-style-shadow .bailey-wall-front,
+.fort-style-shadow .palisade-log { fill: #2b2536; }
+.fort-style-shadow .tent-side,
+.fort-style-shadow .cabin-wall-side,
+.fort-style-shadow .house-wall-side,
+.fort-style-shadow .tower-wall-side,
+.fort-style-shadow .bailey-wall-side { fill: #1a1622; }
+.fort-style-shadow .tent-side-dark,
+.fort-style-shadow .cabin-roof-face,
+.fort-style-shadow .house-roof-face,
+.fort-style-shadow .citadel-roof,
+.fort-style-shadow .bailey-turret-cap { fill: #4c1d95; }
+.fort-style-shadow .cabin-roof-side,
+.fort-style-shadow .house-roof-side,
+.fort-style-shadow .citadel-roof-shade { fill: #2e1065; }
+.fort-style-shadow .banner-cloth,
+.fort-style-shadow .tent-flag-cloth { fill: #7c3aed; }
+.fort-style-shadow .palisade-tip,
+.fort-style-shadow .palisade-band { fill: #111827; }
+.fort-style-shadow .fort-wall-body { filter: grayscale(0.6) brightness(0.45) sepia(0.3) hue-rotate(220deg); }
+
+.fort-style-golden .tent-front,
+.fort-style-golden .cabin-wall-front,
+.fort-style-golden .cabin-log,
+.fort-style-golden .house-wall-front,
+.fort-style-golden .house-upper,
+.fort-style-golden .tower-wall-front,
+.fort-style-golden .bailey-wall-front,
+.fort-style-golden .palisade-log { fill: #f4efe4; }
+.fort-style-golden .tent-side,
+.fort-style-golden .cabin-wall-side,
+.fort-style-golden .house-wall-side,
+.fort-style-golden .tower-wall-side,
+.fort-style-golden .bailey-wall-side { fill: #d9cfbd; }
+.fort-style-golden .tent-side-dark,
+.fort-style-golden .cabin-roof-face,
+.fort-style-golden .house-roof-face,
+.fort-style-golden .citadel-roof,
+.fort-style-golden .bailey-turret-cap { fill: #eab308; }
+.fort-style-golden .cabin-roof-side,
+.fort-style-golden .house-roof-side,
+.fort-style-golden .citadel-roof-shade { fill: #a16207; }
+.fort-style-golden .banner-cloth,
+.fort-style-golden .tent-flag-cloth { fill: #b91c1c; }
+.fort-style-golden .palisade-tip,
+.fort-style-golden .palisade-band { fill: #facc15; }
+.fort-style-golden .fort-wall-body { filter: sepia(0.5) saturate(1.6) brightness(1.3); }
+
+/* Fort style ornaments */
+.fort-ornaments { pointer-events: none; }
+.orn-stone { fill: #8a929e; stroke: #4b5260; stroke-width: 1.5; }
+.orn-stone-dark { fill: #646b77; }
+.orn-stone-line { fill: none; stroke: #4b5260; stroke-width: 1.4; }
+.orn-iron { fill: #374151; }
+.orn-flagstone { fill: rgba(120, 128, 140, 0.55); }
+.orn-ice { fill: rgba(186, 230, 253, 0.92); stroke: #7dd3fc; stroke-width: 1.5; }
+.orn-ice-light { fill: rgba(255, 255, 255, 0.75); }
+.orn-icicle { fill: #e0f2fe; }
+.orn-snow { fill: #f8fdff; stroke: rgba(186, 230, 253, 0.9); stroke-width: 1.2; }
+.orn-frost-glow { fill: rgba(125, 211, 252, 0.35); }
+.orn-sand { fill: #e8c07f; stroke: #a8783a; stroke-width: 1.4; }
+.orn-sand-dark { fill: #c99a55; }
+.orn-sand-trim { fill: #0f766e; }
+.orn-dome { fill: #14b8a6; stroke: #0f766e; stroke-width: 1.6; }
+.orn-arch { fill: #5b3a14; }
+.orn-dune { fill: #e9c886; }
+.orn-gold { fill: #facc15; stroke: #a16207; stroke-width: 1.2; }
+.orn-obsidian { fill: #1c1726; stroke: #3b0764; stroke-width: 1.5; }
+.orn-obsidian-light { fill: rgba(91, 33, 182, 0.35); }
+.orn-rune { fill: none; stroke: #a78bfa; stroke-width: 2; stroke-linecap: round; }
+.orn-violet-flame { fill: rgba(167, 139, 250, 0.85); animation: ornFlicker 0.9s ease-in-out infinite alternate; transform-box: fill-box; transform-origin: center bottom; }
+.orn-violet-core { fill: #f5f3ff; }
+.orn-spike { fill: #27272a; stroke: #52525b; stroke-width: 1; }
+.orn-shadow-pool { fill: rgba(46, 16, 101, 0.5); }
+.orn-marble { fill: #f8f5ee; stroke: #cbbf9f; stroke-width: 1.2; }
+.orn-marble-line { fill: none; stroke: #ddd3bb; stroke-width: 1.2; }
+.orn-royal-banner { fill: #b91c1c; stroke: #facc15; stroke-width: 1; }
+.orn-royal-carpet { fill: #b91c1c; }
+.orn-gem { fill: #ef4444; stroke: #fde047; stroke-width: 1; }
+.orn-gold-glow { fill: rgba(250, 204, 21, 0.25); }
+
+@keyframes ornFlicker {
+  from { transform: scaleY(0.9); opacity: 0.8; }
+  to { transform: scaleY(1.1); opacity: 1; }
+}
+
+/* Fort styles: stonework */
+.fort-style-stone .tower-stone,
+.fort-style-stone .house-stone,
+.fort-style-stone .tower-body,
+.fort-style-stone .bailey-stone,
+.fort-style-stone .tower-merlon,
+.fort-style-stone .tower-parapet,
+.fort-style-stone .bailey-merlon,
+.fort-style-stone .tower-corbel,
+.fort-style-stone .tower-base,
+.fort-style-stone .bailey-turret-cap { fill: #8b939f; }
+.fort-style-stone .tower-merlon-side,
+.fort-style-stone .tower-parapet-side,
+.fort-style-stone .tower-parapet-back,
+.fort-style-stone .tower-base-side,
+.fort-style-stone .tower-corbel-side,
+.fort-style-stone .bailey-wall-rear,
+.fort-style-stone .bailey-turret,
+.fort-style-stone .bailey-merlon-rear,
+.fort-style-stone .bailey-turret-side,
+.fort-style-stone .tower-walkway { fill: #5f6672; }
+.fort-style-stone .tower-crown,
+.fort-style-stone .citadel-turret { fill: #4b525e; }
+.fort-style-frost .tower-stone,
+.fort-style-frost .house-stone,
+.fort-style-frost .tower-body,
+.fort-style-frost .bailey-stone,
+.fort-style-frost .tower-merlon,
+.fort-style-frost .tower-parapet,
+.fort-style-frost .bailey-merlon,
+.fort-style-frost .tower-corbel,
+.fort-style-frost .tower-base,
+.fort-style-frost .bailey-turret-cap { fill: #d4eefc; }
+.fort-style-frost .tower-merlon-side,
+.fort-style-frost .tower-parapet-side,
+.fort-style-frost .tower-parapet-back,
+.fort-style-frost .tower-base-side,
+.fort-style-frost .tower-corbel-side,
+.fort-style-frost .bailey-wall-rear,
+.fort-style-frost .bailey-turret,
+.fort-style-frost .bailey-merlon-rear,
+.fort-style-frost .bailey-turret-side,
+.fort-style-frost .tower-walkway { fill: #9fd3f0; }
+.fort-style-frost .tower-crown,
+.fort-style-frost .citadel-turret { fill: #7cc0e6; }
+.fort-style-desert .tower-stone,
+.fort-style-desert .house-stone,
+.fort-style-desert .tower-body,
+.fort-style-desert .bailey-stone,
+.fort-style-desert .tower-merlon,
+.fort-style-desert .tower-parapet,
+.fort-style-desert .bailey-merlon,
+.fort-style-desert .tower-corbel,
+.fort-style-desert .tower-base,
+.fort-style-desert .bailey-turret-cap { fill: #e6c07e; }
+.fort-style-desert .tower-merlon-side,
+.fort-style-desert .tower-parapet-side,
+.fort-style-desert .tower-parapet-back,
+.fort-style-desert .tower-base-side,
+.fort-style-desert .tower-corbel-side,
+.fort-style-desert .bailey-wall-rear,
+.fort-style-desert .bailey-turret,
+.fort-style-desert .bailey-merlon-rear,
+.fort-style-desert .bailey-turret-side,
+.fort-style-desert .tower-walkway { fill: #c99a55; }
+.fort-style-desert .tower-crown,
+.fort-style-desert .citadel-turret { fill: #a8783a; }
+.fort-style-shadow .tower-stone,
+.fort-style-shadow .house-stone,
+.fort-style-shadow .tower-body,
+.fort-style-shadow .bailey-stone,
+.fort-style-shadow .tower-merlon,
+.fort-style-shadow .tower-parapet,
+.fort-style-shadow .bailey-merlon,
+.fort-style-shadow .tower-corbel,
+.fort-style-shadow .tower-base,
+.fort-style-shadow .bailey-turret-cap { fill: #3a3348; }
+.fort-style-shadow .tower-merlon-side,
+.fort-style-shadow .tower-parapet-side,
+.fort-style-shadow .tower-parapet-back,
+.fort-style-shadow .tower-base-side,
+.fort-style-shadow .tower-corbel-side,
+.fort-style-shadow .bailey-wall-rear,
+.fort-style-shadow .bailey-turret,
+.fort-style-shadow .bailey-merlon-rear,
+.fort-style-shadow .bailey-turret-side,
+.fort-style-shadow .tower-walkway { fill: #231e2d; }
+.fort-style-shadow .tower-crown,
+.fort-style-shadow .citadel-turret { fill: #4c1d95; }
+.fort-style-golden .tower-stone,
+.fort-style-golden .house-stone,
+.fort-style-golden .tower-body,
+.fort-style-golden .bailey-stone,
+.fort-style-golden .tower-merlon,
+.fort-style-golden .tower-parapet,
+.fort-style-golden .bailey-merlon,
+.fort-style-golden .tower-corbel,
+.fort-style-golden .tower-base,
+.fort-style-golden .bailey-turret-cap { fill: #f6f1e6; }
+.fort-style-golden .tower-merlon-side,
+.fort-style-golden .tower-parapet-side,
+.fort-style-golden .tower-parapet-back,
+.fort-style-golden .tower-base-side,
+.fort-style-golden .tower-corbel-side,
+.fort-style-golden .bailey-wall-rear,
+.fort-style-golden .bailey-turret,
+.fort-style-golden .bailey-merlon-rear,
+.fort-style-golden .bailey-turret-side,
+.fort-style-golden .tower-walkway { fill: #d8ccb3; }
+.fort-style-golden .tower-crown,
+.fort-style-golden .citadel-turret { fill: #eab308; }
+.fort-style-shadow .tower-stone,
+.fort-style-shadow .house-stone,
+.fort-style-shadow .bailey-stone { stroke: #4c1d95; }
+.fort-style-frost .tower-stone,
+.fort-style-frost .house-stone,
+.fort-style-frost .bailey-stone { stroke: #7dd3fc; }
+.fort-style-golden .tower-stone,
+.fort-style-golden .house-stone,
+.fort-style-golden .bailey-stone { stroke: #d4af37; }
+.fort-style-desert .tower-stone,
+.fort-style-desert .house-stone,
+.fort-style-desert .bailey-stone { stroke: #a8783a; }
+
+.lobby-screen {
+  height: calc(100vh - 24px);
+}
+
+.lobby-gold img,
+.daily-tile img {
+  border-radius: 50%;
+}
+
+.run-panel h2 {
+  color: #f8fafc;
+}
+
+.run-panel .game-over-kicker {
+  color: #7dd3fc;
+}
+
+.run-panel.is-defeat .game-over-kicker {
+  color: #fca5a5;
+}
+
+.run-panel.is-defeat h2 {
+  color: #fecaca;
+}
