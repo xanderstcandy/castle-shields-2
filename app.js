@@ -7752,7 +7752,8 @@ function enterCastle(username, password, savedGame) {
   state.password = password;
   state.error = "";
   state.success = "";
-  state.profile = normalizeProfile(savedGame?.profile);
+  const coerced = coerceGameSave(savedGame);
+  state.profile = normalizeProfile(coerced.profile);
   state.run = null;
   openLobby();
   writeLocalBackup(username, password, serializeGameSave());

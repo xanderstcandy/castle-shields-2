@@ -1,6 +1,7 @@
 const http = require("http");
 const fs = require("fs");
 const path = require("path");
+const { formatSaveForStorage, saveRawNeedsNormalization } = require("./game-save");
 
 const root = __dirname;
 const port = Number(process.env.PORT) || 3002;
@@ -49,16 +50,25 @@ function fileStore() {
       const accounts = readAccounts();
       const usernameKey = username.toLowerCase();
       const index = accounts.findIndex((account) => account.username.toLowerCase() === usernameKey);
+      const storedSave = normalizeIncomingSave(save);
 
       if (index === -1) {
-        accounts.push({ username, password, save });
+        accounts.push({ username, password, save: storedSave });
       } else {
-        accounts[index] = { username: accounts[index].username, password, save };
+        accounts[index] = { username: accounts[index].username, password, save: storedSave };
       }
 
       writeAccounts(accounts);
     }
   };
+}
+
+function normalizeIncomingSave(save) {
+  return formatSaveForStorage(save);
+}
+
+function accountSaveForClient(save) {
+  return normalizeIncomingSave(save);
 }
 
 function postgresStore(client) {
@@ -85,11 +95,12 @@ function postgresStore(client) {
       return rowToAccount(result.rows[0]);
     },
     async put(username, password, save) {
+      const storedSave = normalizeIncomingSave(save);
       await client.query(
         `INSERT INTO accounts (username_key, username, password, save)
          VALUES ($1, $2, $3, $4)
          ON CONFLICT (username_key) DO UPDATE SET password = EXCLUDED.password, save = EXCLUDED.save`,
-        [username.toLowerCase(), username, password, save === null ? null : JSON.stringify(save)]
+        [username.toLowerCase(), username, password, storedSave === null ? null : JSON.stringify(storedSave)]
       );
     }
   };
@@ -180,7 +191,7 @@ async function handleApi(req, res, urlPath) {
   if (urlPath === "/api/create-account") {
     if (existing) {
       if (existing.password === password) {
-        sendJson(res, 200, { username: existing.username, save: existing.save });
+        sendJson(res, 200, { username: existing.username, save: accountSaveForClient(existing.save) });
         return;
       }
       sendJson(res, 409, {
@@ -206,13 +217,20 @@ async function handleApi(req, res, urlPath) {
       sendJson(res, 401, { error: "No account matches that username and password together." });
       return;
     }
-    sendJson(res, 200, { username: existing.username, save: existing.save });
+    if (saveRawNeedsNormalization(existing.save)) {
+      const upgraded = normalizeIncomingSave(existing.save);
+      await store.put(existing.username, password, upgraded);
+      sendJson(res, 200, { username: existing.username, save: upgraded });
+      return;
+    }
+    sendJson(res, 200, { username: existing.username, save: accountSaveForClient(existing.save) });
     return;
   }
 
   if (urlPath === "/api/save") {
+    const nextSave = normalizeIncomingSave(payload.save ?? null);
     if (!existing) {
-      await store.put(username, password, payload.save ?? null);
+      await store.put(username, password, nextSave);
       sendJson(res, 200, { saved: true });
       return;
     }
@@ -220,7 +238,7 @@ async function handleApi(req, res, urlPath) {
       sendJson(res, 401, { error: "Sign in again to keep saving." });
       return;
     }
-    await store.put(existing.username, password, payload.save ?? null);
+    await store.put(existing.username, password, nextSave);
     sendJson(res, 200, { saved: true });
     return;
   }

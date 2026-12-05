@@ -8,7 +8,7 @@
   "scripts": {
     "start": "node server.js",
     "start:war-fever": "node war-fever/server.js",
-    "check": "node --check app.js && node --check server.js"
+    "check": "node --check abilities.js && node --check game-save.js && node --check lobby.js && node --check app.js && node --check server.js"
   },
   "dependencies": {
     "@neon/config": "^1.7.0",
