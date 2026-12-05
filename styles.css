@@ -5077,6 +5077,7 @@ body:has(.camp-screen) {
 }
 
 .lobby-nav-button.is-locked {
+  pointer-events: none;
   color: #64748b;
   background: rgba(30, 41, 59, 0.6);
 }

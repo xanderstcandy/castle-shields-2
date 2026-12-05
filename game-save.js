@@ -32,6 +32,22 @@ function isLegacyCampSave(save) {
   );
 }
 
+function applyLobbyProgressRules(profile) {
+  if (!profile || typeof profile !== "object") return profile;
+
+  const cleared = Array.isArray(profile.clearedLevels) ? profile.clearedLevels : [];
+  profile.tutorialDone = cleared.includes(1);
+
+  if (!profile.tutorialDone) {
+    profile.highestUnlockedLevel = 1;
+    profile.selectedLevel = 1;
+    profile.slots = 1;
+    if (Array.isArray(profile.equipped)) profile.equipped = profile.equipped.slice(0, 1);
+  }
+
+  return profile;
+}
+
 function stripProfileForStorage(profile) {
   if (!profile || typeof profile !== "object") return null;
 
@@ -77,7 +93,7 @@ function stripProfileForStorage(profile) {
     cleaned.equipped = [...new Set(profile.equipped)].filter((abilityId) => cleaned.abilities[abilityId]).slice(0, cleaned.slots);
   }
 
-  return cleaned;
+  return applyLobbyProgressRules(cleaned);
 }
 
 function coerceGameSave(save) {
@@ -106,6 +122,7 @@ function saveRawNeedsNormalization(save) {
 
 if (typeof module !== "undefined" && module.exports) {
   module.exports = {
+    applyLobbyProgressRules,
     coerceGameSave,
     formatSaveForStorage,
     isLegacyCampSave,

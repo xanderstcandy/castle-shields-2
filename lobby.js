@@ -61,7 +61,7 @@ function normalizeProfile(raw) {
   profile.fortStylesOwned = FORT_STYLES.filter((style) => style.price === 0 || ownedStyles.includes(style.id)).map((style) => style.id);
   profile.fortStyle = profile.fortStylesOwned.includes(raw.fortStyle) ? raw.fortStyle : "classic";
   profile.legendaryDeal = Boolean(raw.legendaryDeal);
-  return profile;
+  return applyLobbyProgressRules(profile);
 }
 
 function openLobby() {
