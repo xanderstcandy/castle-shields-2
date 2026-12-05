@@ -710,9 +710,12 @@ async function restoreBackupToServer(backup) {
 
 function restoreLocalBackup() {
   const backup = readLocalBackup();
-  if (!backup || !backup.save) return;
-
-  createAccount(backup.username, backup.password).catch(() => {});
+  if (!backup?.save) return;
+  if (!cleanedBackupSave(backup.save)) {
+    try {
+      localStorage.removeItem(LOCAL_BACKUP_KEY);
+    } catch {}
+  }
 }
 
 async function signInAccount(username, password) {
@@ -726,17 +729,7 @@ async function signInAccount(username, password) {
 }
 
 async function createAccount(username, password) {
-  const account = await createAccountRequest(username, password);
-  if (account.save) return account;
-
-  const backup = readLocalBackup();
-  if (!backupMatches(backup, username, password) || !backup.save) return account;
-
-  const cleaned = cleanedBackupSave(backup.save);
-  if (!cleaned) return account;
-
-  await uploadSaveRequest(username, password, cleaned);
-  return { username: account.username, save: cleaned };
+  return createAccountRequest(username, password);
 }
 
 function getCombatClock(now = performance.now()) {
@@ -8226,6 +8219,12 @@ app.addEventListener("submit", async (event) => {
       : await signInAccount(username, password);
 
     const save = account.save ? cleanedBackupSave(account.save) : null;
+    if (save) writeLocalBackup(account.username, password, save);
+    else {
+      try {
+        localStorage.removeItem(LOCAL_BACKUP_KEY);
+      } catch {}
+    }
     enterCastle(account.username, password, save);
   } catch (error) {
     if (submitButton) submitButton.disabled = false;

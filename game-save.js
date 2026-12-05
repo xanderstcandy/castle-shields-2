@@ -32,6 +32,17 @@ function isLegacyCampSave(save) {
   );
 }
 
+function maxGoldBeforeTutorial(profile) {
+  const day = clampInt(profile.daily?.day, 1, 7, 1);
+  const lastClaimAt = profile.daily?.lastClaimAt;
+  const claimedDays = lastClaimAt === null || lastClaimAt === undefined ? 0 : Math.max(0, day - 1);
+  let total = 0;
+  for (let rewardDay = 1; rewardDay <= claimedDays && rewardDay < 7; rewardDay += 1) {
+    total += 50 + 10 * (rewardDay - 1);
+  }
+  return total;
+}
+
 function applyLobbyProgressRules(profile) {
   if (!profile || typeof profile !== "object") return profile;
 
@@ -43,6 +54,7 @@ function applyLobbyProgressRules(profile) {
     profile.selectedLevel = 1;
     profile.slots = 1;
     if (Array.isArray(profile.equipped)) profile.equipped = profile.equipped.slice(0, 1);
+    profile.gold = Math.min(profile.gold, maxGoldBeforeTutorial(profile));
   }
 
   return profile;
