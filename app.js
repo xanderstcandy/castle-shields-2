@@ -736,23 +736,42 @@ function getCombatClock(now = performance.now()) {
   return now;
 }
 
-function serializeGameSave() {
-  return { profile: state.profile };
+let profileDirty = false;
+
+function markProfileDirty() {
+  profileDirty = true;
 }
 
-function saveAccountProgress() {
+function serializeGameSave() {
+  const profile = stripProfileForStorage(state.profile);
+  return profile ? { profile } : null;
+}
+
+function shouldPersistProfile(force) {
+  if (force) return true;
+  if (state.screen === "lobby") return true;
+  return profileDirty;
+}
+
+function saveAccountProgress(options = {}) {
   if (!state.username || !state.password) return Promise.resolve();
+  if (!shouldPersistProfile(Boolean(options.force))) return Promise.resolve();
 
   const save = serializeGameSave();
+  if (!save) return Promise.resolve();
+
   writeLocalBackup(state.username, state.password, save);
 
+  profileDirty = false;
   return uploadSaveRequest(state.username, state.password, save).catch(() => {});
 }
 
 function flushAccountProgress() {
   if (!state.username || !state.password) return;
+  if (!shouldPersistProfile(false)) return;
 
   const save = serializeGameSave();
+  if (!save) return;
   writeLocalBackup(state.username, state.password, save);
 
   const payload = JSON.stringify({
@@ -4697,7 +4716,6 @@ function handleGameOver() {
   state.shopOpen = false;
   shopPausedGame = false;
   if (state.run) state.run.outcome = "defeat";
-  saveAccountProgress();
   render();
 }
 
@@ -4852,9 +4870,10 @@ function updateTutorial(now) {
   if (state.profile.abilities.ice_shot) return;
 
   grantAbility("ice_shot");
+  markProfileDirty();
   run.tutorialPopup = true;
   setPaused(true);
-  saveAccountProgress();
+  saveAccountProgress({ force: true });
   render();
 }
 
@@ -7754,6 +7773,7 @@ function enterCastle(username, password, savedGame) {
   state.success = "";
   const coerced = coerceGameSave(savedGame);
   state.profile = normalizeProfile(coerced.profile);
+  profileDirty = false;
   state.run = null;
   openLobby();
   writeLocalBackup(username, password, serializeGameSave());
@@ -7806,6 +7826,8 @@ function getLevelScale() {
 function startLevelRun(level) {
   stopCombatLoop();
   resetRunState();
+  state.profile.selectedLevel = Math.min(LEVEL_COUNT, Math.max(1, Math.floor(level) || 1));
+  markProfileDirty();
   state.run = {
     level,
     wavesToWin: getWavesToWin(level),
@@ -7837,7 +7859,8 @@ function handleLevelVictory() {
   if (run.tutorial) profile.tutorialDone = true;
   combat.enemies = [];
   combat.bolts = [];
-  saveAccountProgress();
+  markProfileDirty();
+  saveAccountProgress({ force: true });
   render();
 }
 
@@ -8133,7 +8156,7 @@ app.addEventListener("click", (event) => {
   }
 
   if (actionTarget.dataset.action === "show-sign-in") {
-    saveAccountProgress();
+    saveAccountProgress({ force: profileDirty });
     stopAutoSave();
     stopCombatLoop();
     state.screen = "sign-in";

@@ -1,5 +1,11 @@
 const LEVEL_COUNT_MAX = 100;
 
+function clampInt(value, min, max, fallback) {
+  const number = Math.floor(Number(value));
+  if (!Number.isFinite(number)) return fallback;
+  return Math.min(max, Math.max(min, number));
+}
+
 function parseSave(save) {
   if (save == null) return null;
   if (typeof save === "string") {
@@ -26,33 +32,60 @@ function isLegacyCampSave(save) {
   );
 }
 
-function legacyCampSaveToProfile(save) {
-  const tentLevel = Math.max(1, Math.floor(Number(save.tentLevel) || 1));
-  const coins = Math.max(0, Math.floor(Number(save.coins) || 0));
-  const gems = Math.max(0, Math.floor(Number(save.gems) || 0));
-  return {
-    gold: coins + gems * 10,
-    daily: { day: 1, lastClaimAt: null },
-    tutorialDone: tentLevel >= 2,
-    highestUnlockedLevel: Math.min(LEVEL_COUNT_MAX, Math.max(1, tentLevel)),
-    clearedLevels: [],
+function stripProfileForStorage(profile) {
+  if (!profile || typeof profile !== "object") return null;
+
+  const cleaned = {
+    gold: clampInt(profile.gold, 0, Number.MAX_SAFE_INTEGER, 0),
+    daily: {
+      day: clampInt(profile.daily?.day, 1, 7, 1),
+      lastClaimAt: Number.isFinite(profile.daily?.lastClaimAt) ? profile.daily.lastClaimAt : null
+    },
+    tutorialDone: Boolean(profile.tutorialDone),
+    highestUnlockedLevel: clampInt(profile.highestUnlockedLevel, 1, LEVEL_COUNT_MAX, 1),
+    clearedLevels: Array.isArray(profile.clearedLevels)
+      ? [...new Set(profile.clearedLevels.map((level) => clampInt(level, 1, LEVEL_COUNT_MAX, 0)).filter(Boolean))]
+      : [],
+    selectedLevel: clampInt(profile.selectedLevel, 1, LEVEL_COUNT_MAX, 1),
     abilities: {},
-    slots: 1,
+    slots: clampInt(profile.slots, 1, 5, 1),
     equipped: [],
     fortStylesOwned: ["classic"],
     fortStyle: "classic",
-    legendaryDeal: false
+    legendaryDeal: Boolean(profile.legendaryDeal)
   };
+
+  if (profile.abilities && typeof profile.abilities === "object") {
+    for (const [abilityId, progress] of Object.entries(profile.abilities)) {
+      if (!abilityId || typeof abilityId !== "string" || !progress || typeof progress !== "object") continue;
+      cleaned.abilities[abilityId] = {
+        powerLevel: clampInt(progress.powerLevel, 0, 10, 0),
+        durationLevel: clampInt(progress.durationLevel, 0, 10, 0)
+      };
+    }
+  }
+
+  if (Array.isArray(profile.fortStylesOwned)) {
+    const owned = profile.fortStylesOwned.filter((styleId) => typeof styleId === "string");
+    cleaned.fortStylesOwned = owned.includes("classic") ? owned : ["classic", ...owned];
+  }
+  if (typeof profile.fortStyle === "string" && cleaned.fortStylesOwned.includes(profile.fortStyle)) {
+    cleaned.fortStyle = profile.fortStyle;
+  }
+
+  if (Array.isArray(profile.equipped)) {
+    cleaned.equipped = [...new Set(profile.equipped)].filter((abilityId) => cleaned.abilities[abilityId]).slice(0, cleaned.slots);
+  }
+
+  return cleaned;
 }
 
 function coerceGameSave(save) {
   const parsed = parseSave(save);
   if (!parsed || typeof parsed !== "object") return { profile: null };
+  if (isLegacyCampSave(parsed)) return { profile: null };
   if (parsed.profile && typeof parsed.profile === "object") {
-    return { profile: parsed.profile };
-  }
-  if (isLegacyCampSave(parsed)) {
-    return { profile: legacyCampSaveToProfile(parsed) };
+    return { profile: stripProfileForStorage(parsed.profile) };
   }
   return { profile: null };
 }
@@ -76,8 +109,8 @@ if (typeof module !== "undefined" && module.exports) {
     coerceGameSave,
     formatSaveForStorage,
     isLegacyCampSave,
-    legacyCampSaveToProfile,
     parseSave,
-    saveRawNeedsNormalization
+    saveRawNeedsNormalization,
+    stripProfileForStorage
   };
 }

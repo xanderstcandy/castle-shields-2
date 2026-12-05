@@ -9,6 +9,7 @@ function createDefaultProfile() {
     daily: { day: 1, lastClaimAt: null },
     tutorialDone: false,
     highestUnlockedLevel: 1,
+    selectedLevel: 1,
     clearedLevels: [],
     abilities: {},
     slots: 1,
@@ -36,6 +37,7 @@ function normalizeProfile(raw) {
   };
   profile.tutorialDone = Boolean(raw.tutorialDone);
   profile.highestUnlockedLevel = clampInt(raw.highestUnlockedLevel, 1, LEVEL_COUNT, 1);
+  profile.selectedLevel = clampInt(raw.selectedLevel, 1, LEVEL_COUNT, profile.highestUnlockedLevel);
   profile.clearedLevels = Array.isArray(raw.clearedLevels)
     ? [...new Set(raw.clearedLevels.map(Number).filter((level) => Number.isInteger(level) && level >= 1 && level <= LEVEL_COUNT))]
     : [];
@@ -121,16 +123,19 @@ function grantAbility(abilityId) {
   if (!owned) {
     profile.abilities[abilityId] = { powerLevel: 0, durationLevel: 0 };
     if (profile.equipped.length < profile.slots) profile.equipped.push(abilityId);
+    markProfileDirty();
     return { abilityId, result: "new" };
   }
 
   if (owned.powerLevel < ABILITY_MAX_UPGRADE) {
     owned.powerLevel += 1;
+    markProfileDirty();
     return { abilityId, result: "power" };
   }
 
   const refund = getAbilityUpgradeCost(abilityId, ABILITY_MAX_UPGRADE);
   profile.gold += refund;
+  markProfileDirty();
   return { abilityId, result: "refund", refund };
 }
 
