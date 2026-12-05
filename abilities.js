@@ -7,6 +7,7 @@ const RARITIES = {
 const RARITY_ORDER = ["common", "rare", "epic", "legendary"];
 const ABILITY_MAX_UPGRADE = 10;
 const ABILITY_UPGRADE_STEP_COST = 10;
+const ABILITY_BASE_RELOAD_SEC = 20;
 const ABILITY_RELOAD_STEP = 0.06;
 const ABILITY_SLOT_COST = 500;
 const ABILITY_MAX_SLOTS = 5;
@@ -121,8 +122,8 @@ function getAbilityUpgradeCost(abilityId, level) {
 }
 
 function getAbilityCooldownMs(abilityId, durationLevel) {
-  const def = getAbilityDef(abilityId);
-  return Math.round(def.cooldown * 1000 * (1 - ABILITY_RELOAD_STEP * durationLevel));
+  if (!getAbilityDef(abilityId)) return ABILITY_BASE_RELOAD_SEC * 1000;
+  return Math.round(ABILITY_BASE_RELOAD_SEC * 1000 * (1 - ABILITY_RELOAD_STEP * durationLevel));
 }
 
 function scaleAbilityEffect(effect, powerLevel) {
