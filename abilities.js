@@ -11,7 +11,7 @@ const ABILITY_BASE_RELOAD_SEC = 20;
 const ABILITY_RELOAD_STEP = 0.06;
 const ABILITY_SLOT_COST = 500;
 const ABILITY_MAX_SLOTS = 5;
-const TIMED_EFFECTS = ["freeze", "slow", "burn", "shieldTent", "crossbowHaste", "coinBoost"];
+const TIMED_EFFECTS = ["freeze", "slow", "burn", "shieldTent", "crossbowHaste", "crossbowHoming", "coinBoost"];
 
 function ability(id, name, rarity, cooldown, effects, blurb) {
   return { id, name, rarity, cooldown, effects, blurb };
@@ -33,6 +33,7 @@ const ABILITIES = [
   ability("shove", "Shove", "common", 18, [{ type: "knockback", target: "area", radius: 70, steps: 1 }], "Pushes a small group back."),
   ability("smoke_puff", "Smoke Puff", "common", 20, [{ type: "slow", target: "all", factor: 0.75, duration: 2 }], "Every enemy stumbles in the smoke."),
   ability("frost_nip", "Frost Nip", "common", 9, [{ type: "damage", target: "nearest", amount: 1.5 }, { type: "slow", target: "nearest", factor: 0.6, duration: 2 }], "A chilly jab that slows."),
+  ability("homing_shot", "Homing Shot", "common", 22, [{ type: "crossbowHoming", duration: 8, strength: 9 }], "Your crossbow bolts chase enemies."),
 
   ability("frost_nova", "Frost Nova", "rare", 18, [{ type: "freeze", target: "area", radius: 110, duration: 1.2 }], "Freezes a whole group near your base."),
   ability("chain_spark", "Chain Spark", "rare", 14, [{ type: "damage", target: "random", count: 5, amount: 3 }], "Lightning jumps between five enemies."),
@@ -139,6 +140,7 @@ function scaleAbilityEffect(effect, powerLevel) {
   if (effect.type === "summon") scaled.count = effect.count + Math.floor(powerLevel / 3);
   if (effect.type === "knockback") scaled.steps = effect.steps + Math.floor(powerLevel / 4);
   if (effect.type === "freeze" && effect.target === "random") scaled.count = effect.count + Math.floor(powerLevel / 4);
+  if (effect.type === "crossbowHoming") scaled.strength = effect.strength + powerLevel * 0.8;
   return scaled;
 }
 
@@ -164,6 +166,7 @@ function describeAbilityEffect(effect) {
   if (effect.type === "healTent") return `Heal your fort ${Math.round(effect.amount * 100)}%`;
   if (effect.type === "shieldTent") return `Shield your fort for ${secs(effect.duration)}`;
   if (effect.type === "crossbowHaste") return `Weapon fires ${Number((1 / effect.factor).toFixed(1))}x faster for ${secs(effect.duration)}`;
+  if (effect.type === "crossbowHoming") return `Crossbow bolts home on enemies for ${secs(effect.duration)}`;
   if (effect.type === "coinBoost") return `${effect.multiplier}x coin drops for ${secs(effect.duration)}`;
   if (effect.type === "coins") return `Gain ${effect.amount} coins`;
   if (effect.type === "summon") return `Summon ${effect.count} ${effect.unit.replaceAll("_", " ")}${effect.count === 1 ? "" : "s"}`;

@@ -620,6 +620,8 @@ const combat = {
   shieldUntil: 0,
   hasteUntil: 0,
   hasteFactor: 1,
+  homingUntil: 0,
+  homingStrength: 0,
   coinBoostUntil: 0,
   coinMultiplier: 1
 };
@@ -3547,10 +3549,44 @@ function updateBlasts(now) {
   combat.blasts = combat.blasts.filter((blast) => now - blast.bornAt < BLAST_FLASH_MS);
 }
 
+function steerHomingBolt(bolt, deltaSeconds, now) {
+  if (combat.homingUntil <= now || combat.homingStrength <= 0) return;
+
+  let nearest = null;
+  let nearestDistance = CROSSBOW_RANGE + 80;
+  for (const enemy of combat.enemies) {
+    const dist = Math.hypot(enemy.x - bolt.x, enemy.y - bolt.y);
+    if (dist < nearestDistance) {
+      nearest = enemy;
+      nearestDistance = dist;
+    }
+  }
+  if (!nearest) return;
+
+  const speed = Math.hypot(bolt.vx, bolt.vy);
+  if (speed < 1) return;
+
+  const dx = nearest.x - bolt.x;
+  const dy = nearest.y - bolt.y;
+  const dist = Math.hypot(dx, dy) || 1;
+  const targetVx = (dx / dist) * speed;
+  const targetVy = (dy / dist) * speed;
+  const turn = Math.min(1, combat.homingStrength * deltaSeconds);
+
+  bolt.vx += (targetVx - bolt.vx) * turn;
+  bolt.vy += (targetVy - bolt.vy) * turn;
+
+  const nextSpeed = Math.hypot(bolt.vx, bolt.vy) || speed;
+  bolt.vx = (bolt.vx / nextSpeed) * speed;
+  bolt.vy = (bolt.vy / nextSpeed) * speed;
+}
+
 function updateBolts(deltaSeconds) {
   const hits = [];
+  const now = performance.now();
 
   for (const bolt of combat.bolts) {
+    steerHomingBolt(bolt, deltaSeconds, now);
     bolt.x += bolt.vx * deltaSeconds;
     bolt.y += bolt.vy * deltaSeconds;
 
@@ -3620,6 +3656,8 @@ function resetCombatState() {
   combat.shieldUntil = 0;
   combat.hasteUntil = 0;
   combat.hasteFactor = 1;
+  combat.homingUntil = 0;
+  combat.homingStrength = 0;
   combat.coinBoostUntil = 0;
   combat.coinMultiplier = 1;
 }
@@ -4775,6 +4813,14 @@ function applyAbilityEffect(effect, anchor, now) {
     spawnBlast(CROSSBOW_POSITION.x, CROSSBOW_POSITION.y, 50, "holy");
     return true;
   }
+  if (effect.type === "crossbowHoming") {
+    combat.homingStrength = combat.homingUntil > now
+      ? Math.max(combat.homingStrength, effect.strength)
+      : effect.strength;
+    combat.homingUntil = Math.max(combat.homingUntil, now + ms);
+    spawnBlast(CROSSBOW_POSITION.x, CROSSBOW_POSITION.y, 55, "ice");
+    return true;
+  }
   if (effect.type === "coinBoost") {
     combat.coinMultiplier = combat.coinBoostUntil > now ? Math.max(combat.coinMultiplier, effect.multiplier) : effect.multiplier;
     combat.coinBoostUntil = Math.max(combat.coinBoostUntil, now + ms);
@@ -4974,6 +5020,7 @@ function shiftCombatTimestamps(delta) {
   combat.crossbowLastFireAt += delta;
   combat.shieldUntil += delta;
   combat.hasteUntil += delta;
+  combat.homingUntil += delta;
   combat.coinBoostUntil += delta;
   if (combat.attackStartedAt) combat.attackStartedAt += delta;
 

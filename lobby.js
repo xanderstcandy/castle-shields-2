@@ -398,6 +398,8 @@ function abilityIconSvg(abilityId) {
     art = `<path d="M 0 -13 L 11 -8 V 0 C 11 7 6 11 0 14 C -6 11 -11 7 -11 0 V -8 Z" fill="currentColor"/><path d="M 0 -8 V 9" stroke="rgba(0,0,0,0.35)" stroke-width="2"/>`;
   } else if (effect.type === "crossbowHaste") {
     art = `<path d="M -10 10 L 9 -9 M 9 -9 L 2 -9 M 9 -9 L 9 -2 M -12 0 h 6 M -8 6 h 5 M -4 -6 h 4" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/>`;
+  } else if (effect.type === "crossbowHoming") {
+    art = `<path d="M -11 9 L 8 -10 M 8 -10 L 2 -10 M 8 -10 L 8 -4" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><path d="M -6 5 Q 8 -9 14 -4 Q 6 0 10 9" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><circle cx="12" cy="-2" r="2.5" fill="currentColor"/>`;
   } else if (effect.type === "coins" || effect.type === "coinBoost") {
     art = `<circle cx="0" cy="0" r="11" fill="currentColor"/><path d="M 0 -6 V 6 M -3.5 -3 H 3.5 M -3.5 3 H 3.5" stroke="rgba(0,0,0,0.4)" stroke-width="2" stroke-linecap="round"/>`;
   } else {
