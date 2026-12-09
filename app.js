@@ -1,6 +1,7 @@
 const app = document.querySelector("#app");
 const AUTO_SAVE_INTERVAL_MS = 10000;
 const LOCAL_BACKUP_KEY = "castleShields2Backup";
+const TUTORIAL_HINT_MS = 10000;
 
 const TENT_LEVELS = [
   { label: "Canvas Tent", kicker: "Main Tent", maxHealth: 3, defense: 0, population: 1, retaliation: 0, upgradeCost: 60 },
@@ -25,6 +26,75 @@ const EXCHANGE_OFFERS = [
   { id: "coins-100", spend: "coins", spendAmount: 100, earn: "gems", earnAmount: 5 }
 ];
 const WALL_POSITION = { x: 800, y: 668 };
+
+const TUTORIAL_HINTS = [
+  {
+    id: "wave",
+    message: "Enemy waves march toward your fort. Your crossbow fires automatically.",
+    selector: ".wave-hud-pill",
+    ready() {
+      return combat.waveNumber >= 1;
+    }
+  },
+  {
+    id: "coins",
+    message: "Defeated enemies drop coins. Your balance is shown here; spend coins on upgrades.",
+    selector: ".camp-currency-coin",
+    ready() {
+      return combat.waveNumber >= 1;
+    }
+  },
+  {
+    id: "tent",
+    message: "Tap this fort card to view and upgrade your base health and population.",
+    selector: ".tent-upgrade-button",
+    ready() {
+      return true;
+    }
+  },
+  {
+    id: "crossbow",
+    message: "Tap the crossbow on your fort to upgrade weapon damage and fire rate.",
+    selector: ".crossbow-hit",
+    ready() {
+      return combat.waveNumber >= 1;
+    }
+  },
+  {
+    id: "wall",
+    message: "Tap the road ahead of your fort to build or upgrade the wall.",
+    scene: WALL_POSITION,
+    ready() {
+      return combat.waveNumber >= 2;
+    }
+  },
+  {
+    id: "shop",
+    message: "Open Shop to trade gems and buy helpful bonuses during the run.",
+    selector: ".shop-button",
+    ready() {
+      return combat.waveNumber >= 2 || state.coins >= 15;
+    }
+  },
+  {
+    id: "pause",
+    message: "Pause anytime. You can also leave the level from the pause screen.",
+    selector: ".camp-pause-button",
+    ready() {
+      return combat.waveNumber >= 2;
+    }
+  },
+  {
+    id: "ability",
+    message: "Tap Ice Shot when ready to freeze the enemy closest to your fort.",
+    selector: ".ability-bar",
+    ready() {
+      const run = state.run;
+      return Boolean(run?.iceShotChecked && !run.tutorialPopup && state.profile.equipped.includes("ice_shot"));
+    }
+  }
+];
+
 const WALL_LEVELS = [
   { label: "Timber Wall", maxHealth: 12, defense: 0, retaliation: 0, upgradeCost: 45 },
   { label: "Stone Wall", maxHealth: 25, defense: 1, retaliation: 0, upgradeCost: 65 },
@@ -4909,6 +4979,89 @@ function updateAbilityEffects(deltaSeconds, now) {
   }
 }
 
+function getActiveTutorialHint() {
+  const run = state.run;
+  if (!run?.tutorial || run.outcome || run.tutorialPopup) return null;
+
+  const dismissed = run.tutorialDismissedHints || {};
+  for (const hint of TUTORIAL_HINTS) {
+    if (dismissed[hint.id]) continue;
+    if (!hint.ready()) continue;
+    return hint;
+  }
+  return null;
+}
+
+function dismissTutorialHint(hintId) {
+  const run = state.run;
+  if (!run) return;
+  if (!run.tutorialDismissedHints) run.tutorialDismissedHints = {};
+  run.tutorialDismissedHints[hintId] = true;
+  run.tutorialHintActiveId = null;
+  render();
+}
+
+function tickTutorialHints(now) {
+  const run = state.run;
+  if (!run?.tutorial || run.outcome || run.tutorialPopup) return;
+
+  const hint = getActiveTutorialHint();
+  if (!hint) {
+    run.tutorialHintActiveId = null;
+    return;
+  }
+
+  if (run.tutorialHintActiveId !== hint.id) {
+    run.tutorialHintActiveId = hint.id;
+    run.tutorialHintStartedAt = now;
+    render();
+    return;
+  }
+
+  if (now - (run.tutorialHintStartedAt || now) >= TUTORIAL_HINT_MS) {
+    dismissTutorialHint(hint.id);
+  }
+}
+
+function renderTutorialHintMarkup() {
+  const hint = getActiveTutorialHint();
+  if (!hint) return "";
+
+  return `
+    <aside class="tutorial-hint" data-tutorial-hint="${hint.id}" role="status">
+      <button class="tutorial-hint-close" type="button" data-action="dismiss-tutorial-hint" aria-label="Dismiss tutorial tip">×</button>
+      <p class="tutorial-hint-text">${escapeHtml(hint.message)}</p>
+    </aside>
+  `;
+}
+
+function syncTutorialHint() {
+  const hintEl = document.querySelector(".tutorial-hint");
+  if (!hintEl) return;
+
+  const hintId = hintEl.dataset.tutorialHint;
+  const hint = TUTORIAL_HINTS.find((entry) => entry.id === hintId);
+  if (!hint) return;
+
+  const viewport = document.querySelector(".camp-viewport");
+  if (!viewport) return;
+
+  if (hint.scene) {
+    positionPanelAtScenePoint(hintEl, hint.scene.x, hint.scene.y);
+    hintEl.style.transform = "translate(-50%, calc(-100% - 12px))";
+    return;
+  }
+
+  const target = document.querySelector(hint.selector);
+  if (!target) return;
+
+  const targetRect = target.getBoundingClientRect();
+  const viewportRect = viewport.getBoundingClientRect();
+  hintEl.style.left = `${targetRect.left + targetRect.width / 2 - viewportRect.left}px`;
+  hintEl.style.top = `${targetRect.top - viewportRect.top}px`;
+  hintEl.style.transform = "translate(-50%, calc(-100% - 10px))";
+}
+
 function updateTutorial(now) {
   const run = state.run;
   if (!run || !run.tutorial || run.iceShotChecked) return;
@@ -7241,6 +7394,10 @@ function combatLoop(now, loopId) {
     refreshCombatHud();
   }
 
+  if (!state.gameOver && !state.run?.outcome) {
+    tickTutorialHints(now);
+  }
+
   combat.lastFrameTime = now;
   combat.loopFrame = requestAnimationFrame((frameNow) => combatLoop(frameNow, loopId));
 }
@@ -7741,6 +7898,7 @@ function renderCamp() {
       <button class="auth-button leave-level-button" type="button" data-action="leave-level">Leave Level</button>
     </div>
     ${renderRunOverlay()}
+    ${renderTutorialHintMarkup()}
     </div>
     ${renderAbilityBar()}
     <div class="camp-hud">
@@ -7812,6 +7970,7 @@ function renderCamp() {
   `, "camp-screen");
 
   syncCampPanels();
+  syncTutorialHint();
   syncCombatLayer();
 }
 
@@ -7883,6 +8042,9 @@ function startLevelRun(level) {
     wavesToWin: getWavesToWin(level),
     tutorial: !state.profile.tutorialDone,
     tutorialPopup: false,
+    tutorialDismissedHints: {},
+    tutorialHintActiveId: null,
+    tutorialHintStartedAt: 0,
     outcome: null,
     reward: 0,
     firstClear: false
@@ -8131,6 +8293,15 @@ app.addEventListener("click", (event) => {
     return;
   }
 
+  if (actionTarget.dataset.action === "dismiss-tutorial-hint") {
+    event.stopPropagation();
+    const run = state.run;
+    if (!run?.tutorial) return;
+    const hint = getActiveTutorialHint();
+    if (hint) dismissTutorialHint(hint.id);
+    return;
+  }
+
   if (actionTarget.dataset.action === "dismiss-tutorial-popup") {
     event.stopPropagation();
     if (!state.run) return;
@@ -8239,6 +8410,7 @@ window.addEventListener("resize", () => {
   const buildSlot = state.buildPanelSlot === null ? null : BUILD_SLOTS[state.buildPanelSlot];
   if (buildPanel && buildSlot) positionPanelAtScenePoint(buildPanel, buildSlot.x, buildSlot.y);
   positionBuildHitButtons();
+  syncTutorialHint();
 });
 
 app.addEventListener("submit", async (event) => {
