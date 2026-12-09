@@ -27,71 +27,79 @@ const EXCHANGE_OFFERS = [
 ];
 const WALL_POSITION = { x: 800, y: 668 };
 
-const TUTORIAL_HINTS = [
+const TUTORIAL_HINT_GROUPS = [
   {
-    id: "wave",
-    message: "Enemy waves march toward your fort. Your crossbow fires automatically.",
-    selector: ".wave-hud-pill",
+    id: "basics",
     ready() {
       return combat.waveNumber >= 1;
-    }
+    },
+    hints: [
+      {
+        id: "wave",
+        message: "Enemy waves march toward your fort. Your crossbow fires automatically.",
+        selector: ".wave-hud-pill"
+      },
+      {
+        id: "coins",
+        message: "Defeated enemies drop coins. Your balance is shown here; spend coins on upgrades.",
+        selector: ".camp-currency-coin"
+      },
+      {
+        id: "tent",
+        message: "Tap this fort card to view and upgrade your base health and population.",
+        selector: ".tent-upgrade-button"
+      }
+    ]
   },
   {
-    id: "coins",
-    message: "Defeated enemies drop coins. Your balance is shown here; spend coins on upgrades.",
-    selector: ".camp-currency-coin",
+    id: "fort-tools",
     ready() {
       return combat.waveNumber >= 1;
-    }
+    },
+    hints: [
+      {
+        id: "crossbow",
+        message: "Tap the crossbow on your fort to upgrade weapon damage and fire rate.",
+        selector: ".crossbow-hit"
+      },
+      {
+        id: "pause",
+        message: "Pause anytime. You can also leave the level from the pause screen.",
+        selector: ".camp-pause-button"
+      }
+    ]
   },
   {
-    id: "tent",
-    message: "Tap this fort card to view and upgrade your base health and population.",
-    selector: ".tent-upgrade-button",
-    ready() {
-      return true;
-    }
-  },
-  {
-    id: "crossbow",
-    message: "Tap the crossbow on your fort to upgrade weapon damage and fire rate.",
-    selector: ".crossbow-hit",
-    ready() {
-      return combat.waveNumber >= 1;
-    }
-  },
-  {
-    id: "wall",
-    message: "Tap the road ahead of your fort to build or upgrade the wall.",
-    scene: WALL_POSITION,
-    ready() {
-      return combat.waveNumber >= 2;
-    }
-  },
-  {
-    id: "shop",
-    message: "Open Shop to trade gems and buy helpful bonuses during the run.",
-    selector: ".shop-button",
+    id: "mid-run",
     ready() {
       return combat.waveNumber >= 2 || state.coins >= 15;
-    }
-  },
-  {
-    id: "pause",
-    message: "Pause anytime. You can also leave the level from the pause screen.",
-    selector: ".camp-pause-button",
-    ready() {
-      return combat.waveNumber >= 2;
-    }
+    },
+    hints: [
+      {
+        id: "wall",
+        message: "Tap the road ahead of your fort to build or upgrade the wall.",
+        scene: WALL_POSITION
+      },
+      {
+        id: "shop",
+        message: "Open Shop to trade gems and buy helpful bonuses during the run.",
+        selector: ".shop-button"
+      }
+    ]
   },
   {
     id: "ability",
-    message: "Tap Ice Shot when ready to freeze the enemy closest to your fort.",
-    selector: ".ability-bar",
     ready() {
       const run = state.run;
       return Boolean(run?.iceShotChecked && !run.tutorialPopup && state.profile.equipped.includes("ice_shot"));
-    }
+    },
+    hints: [
+      {
+        id: "ability",
+        message: "Tap Ice Shot when ready to freeze the enemy closest to your fort.",
+        selector: ".ability-bar"
+      }
+    ]
   }
 ];
 
@@ -4979,15 +4987,38 @@ function updateAbilityEffects(deltaSeconds, now) {
   }
 }
 
-function getActiveTutorialHint() {
+function findTutorialHint(hintId) {
+  for (const group of TUTORIAL_HINT_GROUPS) {
+    const hint = group.hints.find((entry) => entry.id === hintId);
+    if (hint) return hint;
+  }
+  return null;
+}
+
+function tutorialGroupIsComplete(run, group) {
+  const dismissed = run.tutorialDismissedHints || {};
+  return group.hints.every((hint) => dismissed[hint.id]);
+}
+
+function markTutorialGroupDone(run, groupId) {
+  if (!run.tutorialDismissedGroups) run.tutorialDismissedGroups = {};
+  run.tutorialDismissedGroups[groupId] = true;
+}
+
+function getActiveTutorialHintGroup() {
   const run = state.run;
   if (!run?.tutorial || run.outcome || run.tutorialPopup) return null;
 
   const dismissed = run.tutorialDismissedHints || {};
-  for (const hint of TUTORIAL_HINTS) {
-    if (dismissed[hint.id]) continue;
-    if (!hint.ready()) continue;
-    return hint;
+  for (const group of TUTORIAL_HINT_GROUPS) {
+    if (run.tutorialDismissedGroups?.[group.id]) continue;
+    if (!group.ready()) continue;
+    if (tutorialGroupIsComplete(run, group)) {
+      markTutorialGroupDone(run, group.id);
+      continue;
+    }
+    const visibleHints = group.hints.filter((hint) => !dismissed[hint.id]);
+    return { group, visibleHints };
   }
   return null;
 }
@@ -4997,7 +5028,24 @@ function dismissTutorialHint(hintId) {
   if (!run) return;
   if (!run.tutorialDismissedHints) run.tutorialDismissedHints = {};
   run.tutorialDismissedHints[hintId] = true;
-  run.tutorialHintActiveId = null;
+
+  const active = getActiveTutorialHintGroup();
+  if (!active || tutorialGroupIsComplete(run, active.group)) {
+    if (active) markTutorialGroupDone(run, active.group.id);
+    run.tutorialActiveGroupId = null;
+  }
+  render();
+}
+
+function expireTutorialHintGroup(group) {
+  const run = state.run;
+  if (!run) return;
+  if (!run.tutorialDismissedHints) run.tutorialDismissedHints = {};
+  for (const hint of group.hints) {
+    run.tutorialDismissedHints[hint.id] = true;
+  }
+  markTutorialGroupDone(run, group.id);
+  run.tutorialActiveGroupId = null;
   render();
 }
 
@@ -5005,47 +5053,37 @@ function tickTutorialHints(now) {
   const run = state.run;
   if (!run?.tutorial || run.outcome || run.tutorialPopup) return;
 
-  const hint = getActiveTutorialHint();
-  if (!hint) {
-    run.tutorialHintActiveId = null;
+  const active = getActiveTutorialHintGroup();
+  if (!active) {
+    run.tutorialActiveGroupId = null;
     return;
   }
 
-  if (run.tutorialHintActiveId !== hint.id) {
-    run.tutorialHintActiveId = hint.id;
+  if (run.tutorialActiveGroupId !== active.group.id) {
+    run.tutorialActiveGroupId = active.group.id;
     run.tutorialHintStartedAt = now;
     render();
     return;
   }
 
   if (now - (run.tutorialHintStartedAt || now) >= TUTORIAL_HINT_MS) {
-    dismissTutorialHint(hint.id);
+    expireTutorialHintGroup(active.group);
   }
 }
 
 function renderTutorialHintMarkup() {
-  const hint = getActiveTutorialHint();
-  if (!hint) return "";
+  const active = getActiveTutorialHintGroup();
+  if (!active?.visibleHints.length) return "";
 
-  return `
+  return active.visibleHints.map((hint) => `
     <aside class="tutorial-hint" data-tutorial-hint="${hint.id}" role="status">
-      <button class="tutorial-hint-close" type="button" data-action="dismiss-tutorial-hint" aria-label="Dismiss tutorial tip">×</button>
+      <button class="tutorial-hint-close" type="button" data-action="dismiss-tutorial-hint" data-hint-id="${hint.id}" aria-label="Dismiss tutorial tip">×</button>
       <p class="tutorial-hint-text">${escapeHtml(hint.message)}</p>
     </aside>
-  `;
+  `).join("");
 }
 
-function syncTutorialHint() {
-  const hintEl = document.querySelector(".tutorial-hint");
-  if (!hintEl) return;
-
-  const hintId = hintEl.dataset.tutorialHint;
-  const hint = TUTORIAL_HINTS.find((entry) => entry.id === hintId);
-  if (!hint) return;
-
-  const viewport = document.querySelector(".camp-viewport");
-  if (!viewport) return;
-
+function positionTutorialHintElement(hintEl, hint, viewport) {
   if (hint.scene) {
     positionPanelAtScenePoint(hintEl, hint.scene.x, hint.scene.y);
     hintEl.style.transform = "translate(-50%, calc(-100% - 12px))";
@@ -5060,6 +5098,17 @@ function syncTutorialHint() {
   hintEl.style.left = `${targetRect.left + targetRect.width / 2 - viewportRect.left}px`;
   hintEl.style.top = `${targetRect.top - viewportRect.top}px`;
   hintEl.style.transform = "translate(-50%, calc(-100% - 10px))";
+}
+
+function syncTutorialHint() {
+  const viewport = document.querySelector(".camp-viewport");
+  if (!viewport) return;
+
+  for (const hintEl of document.querySelectorAll(".tutorial-hint")) {
+    const hint = findTutorialHint(hintEl.dataset.tutorialHint);
+    if (!hint) continue;
+    positionTutorialHintElement(hintEl, hint, viewport);
+  }
 }
 
 function updateTutorial(now) {
@@ -8043,7 +8092,8 @@ function startLevelRun(level) {
     tutorial: !state.profile.tutorialDone,
     tutorialPopup: false,
     tutorialDismissedHints: {},
-    tutorialHintActiveId: null,
+    tutorialDismissedGroups: {},
+    tutorialActiveGroupId: null,
     tutorialHintStartedAt: 0,
     outcome: null,
     reward: 0,
@@ -8297,8 +8347,8 @@ app.addEventListener("click", (event) => {
     event.stopPropagation();
     const run = state.run;
     if (!run?.tutorial) return;
-    const hint = getActiveTutorialHint();
-    if (hint) dismissTutorialHint(hint.id);
+    const hintId = actionTarget.dataset.hintId;
+    if (hintId) dismissTutorialHint(hintId);
     return;
   }
 

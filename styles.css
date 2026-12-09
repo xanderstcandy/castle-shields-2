@@ -905,7 +905,7 @@ body:has(.camp-screen) {
 .tutorial-hint {
   position: absolute;
   z-index: 28;
-  max-width: min(280px, 72vw);
+  max-width: min(240px, 42vw);
   padding: 0.65rem 2.1rem 0.7rem 0.85rem;
   border-radius: 12px;
   border: 1px solid rgba(125, 211, 252, 0.55);
