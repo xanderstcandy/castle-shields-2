@@ -13,19 +13,22 @@
   </header>
 
   <main class="shop">
-    <section class="energy-column" aria-labelledby="fighting-energy-title">
-      <h2 class="energy-column__title" id="fighting-energy-title">
-        <svg class="energy-symbol" viewBox="0 0 64 64" width="52" height="52" aria-hidden="true">
-          <circle cx="32" cy="32" r="28" fill="#f2851d" stroke="#b8560d" stroke-width="3"/>
-          <path
-            fill="none"
-            stroke="#1e1400"
-            stroke-width="5.5"
-            stroke-linecap="round"
-            d="M21 21 L43 43 M43 21 L21 43"
-          />
+    <section class="energy-column" aria-labelledby="grass-energy-title">
+      <h2 class="energy-column__title" id="grass-energy-title">
+        <svg class="energy-symbol energy-symbol--grass" viewBox="0 0 64 64" width="52" height="52" aria-hidden="true">
+          <circle cx="32" cy="32" r="28" fill="#6cc24a" stroke="#3d8f22" stroke-width="3"/>
+          <text
+            x="32"
+            y="32"
+            text-anchor="middle"
+            dominant-baseline="central"
+            fill="#0f2a08"
+            font-size="30"
+            font-weight="700"
+            font-family="Segoe UI, system-ui, sans-serif"
+          >A</text>
         </svg>
-        <span class="visually-hidden">Fighting energy</span>
+        <span class="visually-hidden">Grass energy</span>
       </h2>
 
       <div class="energy-column__cards">
@@ -41,7 +44,25 @@
           </figure>
           <button type="button" class="price-btn">55 coin</button>
         </article>
+      </div>
+    </section>
 
+    <section class="energy-column" aria-labelledby="fighting-energy-title">
+      <h2 class="energy-column__title" id="fighting-energy-title">
+        <svg class="energy-symbol energy-symbol--fighting" viewBox="0 0 64 64" width="52" height="52" aria-hidden="true">
+          <circle cx="32" cy="32" r="28" fill="#f2851d" stroke="#b8560d" stroke-width="3"/>
+          <path
+            fill="none"
+            stroke="#1e1400"
+            stroke-width="5.5"
+            stroke-linecap="round"
+            d="M21 21 L43 43 M43 21 L21 43"
+          />
+        </svg>
+        <span class="visually-hidden">Fighting energy</span>
+      </h2>
+
+      <div class="energy-column__cards">
         <article class="listing">
           <figure class="card-photo-wrap">
             <img

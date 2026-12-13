@@ -54,7 +54,14 @@ h1 span {
 
 .energy-symbol {
   display: block;
+}
+
+.energy-symbol--fighting {
   filter: drop-shadow(0 3px 0 #8a3f08);
+}
+
+.energy-symbol--grass {
+  filter: drop-shadow(0 3px 0 #2d6d18);
 }
 
 .energy-column__cards {
