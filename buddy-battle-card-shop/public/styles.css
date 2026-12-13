@@ -64,6 +64,10 @@ h1 span {
   filter: drop-shadow(0 3px 0 #2d6d18);
 }
 
+.energy-symbol--psychic {
+  filter: drop-shadow(0 3px 0 #4a2875);
+}
+
 .energy-column__cards {
   display: flex;
   flex-direction: column;
