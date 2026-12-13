@@ -1,8 +1,6 @@
 :root {
   --bg: #1b1530;
-  --panel: #2a2147;
   --text: #f4efff;
-  --muted: #b5a8d8;
   --accent: #ffcc33;
 }
 
@@ -19,7 +17,7 @@ body {
 }
 
 header {
-  padding: 24px 24px 8px;
+  padding: 24px;
 }
 
 h1 {
@@ -30,33 +28,4 @@ h1 {
 
 h1 span {
   color: var(--accent);
-}
-
-main {
-  padding: 16px 24px 48px;
-}
-
-.shop {
-  max-width: 960px;
-  margin: 0 auto;
-  background: var(--panel);
-  border-radius: 16px;
-  overflow: hidden;
-  box-shadow: 0 16px 48px rgba(0, 0, 0, 0.35);
-}
-
-.shop-floor {
-  min-height: min(62vh, 520px);
-  background:
-    linear-gradient(180deg, rgba(255, 255, 255, 0.04), transparent 28%),
-    repeating-linear-gradient(90deg, #3f3124 0 48px, #4a3a2a 48px 96px);
-}
-
-.shop-caption {
-  margin: 0;
-  padding: 18px 20px 22px;
-  text-align: center;
-  color: var(--muted);
-  font-size: 1.05rem;
-  border-top: 1px solid #3a2f63;
 }
