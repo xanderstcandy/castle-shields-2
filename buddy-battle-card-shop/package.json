@@ -1,0 +1,12 @@
+{
+  "name": "buddy-battle-card-shop",
+  "description": "Buddy Battle Card Shop — run a trading card shop in your browser",
+  "private": true,
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "start": "node server.js",
+    "check": "node --check server.js"
+  }
+}
