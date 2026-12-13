@@ -43,22 +43,15 @@ h1 span {
 
 .card-photo-wrap {
   margin: 0;
-  display: grid;
-  place-items: center;
-  width: min(320px, 92vw);
-  height: min(440px, 70vh);
+  line-height: 0;
 }
 
 .card-photo {
   display: block;
-  max-width: min(320px, 92vw);
-  max-height: min(440px, 70vh);
-  width: auto;
+  width: min(300px, 88vw);
   height: auto;
-  object-fit: contain;
   border-radius: 10px;
   box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
-  transform: rotate(90deg);
 }
 
 .price-btn {
