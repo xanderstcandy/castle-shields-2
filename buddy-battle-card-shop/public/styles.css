@@ -51,8 +51,6 @@ h1 span {
   display: block;
   width: 100%;
   height: auto;
-  aspect-ratio: 5 / 7;
-  object-fit: contain;
   border-radius: 8px;
   box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
 }
