@@ -44,13 +44,16 @@ h1 span {
 .card-photo-wrap {
   margin: 0;
   line-height: 0;
+  width: min(300px, 88vw);
 }
 
 .card-photo {
   display: block;
-  width: min(300px, 88vw);
+  width: 100%;
   height: auto;
-  border-radius: 10px;
+  aspect-ratio: 5 / 7;
+  object-fit: contain;
+  border-radius: 8px;
   box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
 }
 
