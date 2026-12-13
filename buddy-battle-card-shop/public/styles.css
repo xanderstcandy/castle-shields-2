@@ -1,10 +1,7 @@
 :root {
   --bg: #1b1530;
-  --panel: #2a2147;
   --text: #f4efff;
-  --muted: #b5a8d8;
   --accent: #ffcc33;
-  --heroic: #ff5ec8;
 }
 
 * {
@@ -42,104 +39,26 @@ h1 span {
   flex-wrap: wrap;
   align-items: flex-end;
   gap: 20px;
-  max-width: 520px;
 }
 
-.card {
+.card-photo-wrap {
   margin: 0;
-  width: 200px;
-  padding: 12px;
-  border-radius: 14px;
-  border: 3px solid var(--heroic);
-  background: linear-gradient(165deg, rgba(255, 94, 200, 0.35), var(--panel) 55%);
-  box-shadow: 0 0 20px rgba(255, 94, 200, 0.45);
+  display: grid;
+  place-items: center;
+  width: min(320px, 92vw);
+  height: min(440px, 70vh);
 }
 
-.card-name {
-  margin: 8px 0 4px;
-  font-size: 1.1rem;
-}
-
-.card-stats {
-  margin: 0;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  font-size: 0.85rem;
-  color: var(--muted);
-}
-
-.card-rarity {
-  margin: 6px 0 0;
-  font-size: 0.8rem;
-  font-weight: 700;
-  color: var(--heroic);
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
-}
-
-.card-art {
-  position: relative;
-  height: 130px;
+.card-photo {
+  display: block;
+  max-width: min(320px, 92vw);
+  max-height: min(440px, 70vh);
+  width: auto;
+  height: auto;
+  object-fit: contain;
   border-radius: 10px;
-  background: rgba(0, 0, 0, 0.25);
-}
-
-.poly-head,
-.poly-body,
-.poly-leg {
-  position: absolute;
-  left: 50%;
-  background: #d8dce8;
-  border: 2px solid #1a1a2e;
-}
-
-.poly-head {
-  top: 18px;
-  width: 44px;
-  height: 36px;
-  margin-left: -22px;
-  border-radius: 4px;
-}
-
-.poly-head::before,
-.poly-head::after {
-  content: "";
-  position: absolute;
-  top: 10px;
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: #1a1a2e;
-}
-
-.poly-head::before {
-  left: 8px;
-}
-
-.poly-head::after {
-  right: 8px;
-}
-
-.poly-body {
-  top: 58px;
-  width: 38px;
-  height: 40px;
-  margin-left: -19px;
-}
-
-.poly-leg {
-  top: 96px;
-  width: 14px;
-  height: 28px;
-}
-
-.poly-leg-l {
-  margin-left: -26px;
-}
-
-.poly-leg-r {
-  margin-left: 12px;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+  transform: rotate(90deg);
 }
 
 .price-btn {
