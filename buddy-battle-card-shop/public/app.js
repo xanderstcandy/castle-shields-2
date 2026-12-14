@@ -21,6 +21,8 @@ const els = {
   adminPanel: document.getElementById("admin-panel"),
   adminAlert: document.getElementById("admin-alert"),
   adminList: document.getElementById("admin-list"),
+  adminUsersList: document.getElementById("admin-users-list"),
+  adminCoinsForm: document.getElementById("admin-coins-form"),
   authMessage: document.getElementById("auth-message"),
   shopMessage: document.getElementById("shop-message")
 };
@@ -75,6 +77,7 @@ function setUser(user) {
     showAuthMessage("");
     if (user.isAdmin) {
       refreshAdmin();
+      refreshAdminUsers();
     }
     refreshMyPurchases();
   } else {
@@ -128,6 +131,30 @@ async function signOut() {
   setUser(null);
   updateAuthGate(null);
   showAuthMessage("");
+}
+
+async function refreshCoinsFromServer() {
+  if (!currentUser) return;
+  const data = await api("/api/me");
+  if (!data.user || data.user.username !== currentUser.username) return;
+  currentUser.coins = data.user.coins;
+  els.coinBalance.textContent = String(data.user.coins);
+  updateBuyButtons();
+}
+
+async function refreshAdminUsers() {
+  if (!currentUser?.isAdmin) return;
+  const data = await api("/api/admin/users");
+  els.adminUsersList.innerHTML = "";
+  for (const u of data.users) {
+    const li = document.createElement("li");
+    const name = document.createElement("span");
+    name.textContent = u.username + (u.isAdmin ? " (admin)" : "");
+    const coins = document.createElement("span");
+    coins.textContent = `${u.coins} coin`;
+    li.append(name, coins);
+    els.adminUsersList.append(li);
+  }
 }
 
 async function refreshMyPurchases() {
@@ -243,6 +270,25 @@ els.enterShopBtn?.addEventListener("click", () => {
   if (savedSessionUser) setUser(savedSessionUser);
 });
 
+els.adminCoinsForm?.addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const fd = new FormData(e.target);
+  const username = String(fd.get("username") || "").trim();
+  const coins = Number(fd.get("coins"));
+  try {
+    await api(`/api/admin/users/${encodeURIComponent(username)}/coins`, {
+      method: "POST",
+      body: JSON.stringify({ coins })
+    });
+    await refreshAdminUsers();
+    if (currentUser?.username === username) await refreshCoinsFromServer();
+    showShopMessage(`Saved ${username} → ${coins} coin in Neon.`);
+    e.target.reset();
+  } catch (err) {
+    showShopMessage(err.message);
+  }
+});
+
 els.resumeLogoutBtn?.addEventListener("click", () => {
   signOut().catch((err) => showAuthMessage(err.message));
 });
@@ -285,6 +331,10 @@ refreshMe();
 
 setInterval(() => {
   if (!currentUser) return;
+  refreshCoinsFromServer().catch(() => {});
   refreshMyPurchases().catch(() => {});
-  if (currentUser.isAdmin) refreshAdmin().catch(() => {});
+  if (currentUser.isAdmin) {
+    refreshAdmin().catch(() => {});
+    refreshAdminUsers().catch(() => {});
+  }
 }, 5000);

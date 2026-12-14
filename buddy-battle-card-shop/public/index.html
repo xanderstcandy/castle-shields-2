@@ -57,6 +57,15 @@
     </section>
 
     <section id="admin-panel" class="admin-panel" hidden>
+      <h2 class="checklist__title">Player accounts (Neon)</h2>
+      <p class="admin-panel__hint">Coin balances live in the Neon <code>users</code> table. Change them here or in the Neon console.</p>
+      <ul id="admin-users-list" class="admin-users-list"></ul>
+      <form id="admin-coins-form" class="admin-coins-form">
+        <label>Username <input name="username" required maxlength="32" placeholder="player name"></label>
+        <label>Set coin <input name="coins" type="number" required min="0" max="999999" step="1" placeholder="100"></label>
+        <button type="submit">Save coins in Neon</button>
+      </form>
+
       <h2 class="checklist__title">Fulfillment checklist</h2>
       <p id="admin-alert" class="admin-alert" hidden></p>
       <ul id="admin-list" class="checklist__list admin-list"></ul>
@@ -141,6 +150,6 @@
       </section>
     </main>
   </div>
-  <script src="app.js?v=3" defer></script>
+  <script src="app.js?v=4" defer></script>
 </body>
 </html>

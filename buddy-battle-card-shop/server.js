@@ -302,6 +302,48 @@ async function handleApi(req, res, urlPath) {
       return;
     }
 
+    if (req.method === "GET" && urlPath === "/api/admin/users") {
+      const rows = await sql`
+        SELECT username, coins, is_admin, created_at
+        FROM users
+        ORDER BY username
+      `;
+      sendJson(res, 200, {
+        users: rows.map((row) => ({
+          username: row.username,
+          coins: row.coins,
+          isAdmin: row.is_admin,
+          createdAt: row.created_at
+        }))
+      });
+      return;
+    }
+
+    const coinsMatch = urlPath.match(/^\/api\/admin\/users\/([^/]+)\/coins$/);
+    if (req.method === "POST" && coinsMatch) {
+      const username = decodeURIComponent(coinsMatch[1]);
+      const body = JSON.parse(await readBody(req));
+      const coins = Number(body.coins);
+      if (!Number.isInteger(coins) || coins < 0 || coins > 999999) {
+        sendJson(res, 400, { error: "Coins must be a whole number from 0 to 999999." });
+        return;
+      }
+      const rows = await sql`
+        UPDATE users
+        SET coins = ${coins}
+        WHERE username = ${username}
+        RETURNING username, coins
+      `;
+      if (!rows.length) {
+        sendJson(res, 404, { error: "User not found." });
+        return;
+      }
+      sendJson(res, 200, {
+        user: { username: rows[0].username, coins: rows[0].coins }
+      });
+      return;
+    }
+
     if (req.method === "GET" && urlPath === "/api/admin/purchases") {
       const rows = await sql`
         SELECT id, buyer_username, pickup_name, card_name, price, created_at, fulfilled_at
