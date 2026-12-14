@@ -2,12 +2,22 @@ const { neon } = require("@neondatabase/serverless");
 
 let sql;
 
+function resolveDatabaseUrl() {
+  return (
+    process.env.DATABASE_URL ||
+    process.env.NEON_DATABASE_URL ||
+    process.env.POSTGRES_URL ||
+    ""
+  );
+}
+
 function getSql() {
-  if (!process.env.DATABASE_URL) {
+  const url = resolveDatabaseUrl();
+  if (!url) {
     throw new Error("DATABASE_URL is not set");
   }
   if (!sql) {
-    sql = neon(process.env.DATABASE_URL);
+    sql = neon(url);
   }
   return sql;
 }
@@ -42,4 +52,4 @@ async function migrate() {
     ON purchases (fulfilled_at, created_at DESC)`;
 }
 
-module.exports = { getSql, migrate };
+module.exports = { getSql, migrate, resolveDatabaseUrl };

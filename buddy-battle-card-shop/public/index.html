@@ -8,122 +8,133 @@
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-  <header class="site-header">
-  <h1>Buddy Battle <span>Card Shop</span></h1>
-    <p id="coin-line" class="coin-line" hidden><span id="coin-balance">—</span> coin</p>
-    <p id="auth-gate-hint" class="auth-gate-hint">Sign in or sign up to enter the shop.</p>
+  <div id="auth-screen" class="screen screen--auth">
+    <section class="auth-card">
+      <h1 class="auth-card__title">Buddy Battle <span>Card Shop</span></h1>
+      <p class="auth-card__lead">Sign in or create an account to open the shop.</p>
 
-    <section id="auth-guest" class="auth-panel">
-      <form id="signup-form" class="auth-form">
-        <h2 class="auth-form__title">Sign up</h2>
-        <input name="username" autocomplete="username" placeholder="Username" required minlength="2" maxlength="32">
-        <input name="password" type="password" autocomplete="new-password" placeholder="Password" required minlength="4">
-        <button type="submit">Create account (20 coin)</button>
-      </form>
-      <form id="login-form" class="auth-form">
-        <h2 class="auth-form__title">Sign in</h2>
-        <input name="username" autocomplete="username" placeholder="Username" required>
-        <input name="password" type="password" autocomplete="current-password" placeholder="Password" required>
-        <button type="submit">Sign in</button>
-      </form>
+      <section id="auth-guest" class="auth-panel">
+        <form id="signup-form" class="auth-form">
+          <h2 class="auth-form__title">Sign up</h2>
+          <input name="username" autocomplete="username" placeholder="Username" required minlength="2" maxlength="32">
+          <input name="password" type="password" autocomplete="new-password" placeholder="Password" required minlength="4">
+          <button type="submit">Create account (20 coin)</button>
+        </form>
+        <form id="login-form" class="auth-form">
+          <h2 class="auth-form__title">Sign in</h2>
+          <input name="username" autocomplete="username" placeholder="Username" required>
+          <input name="password" type="password" autocomplete="current-password" placeholder="Password" required>
+          <button type="submit">Sign in</button>
+        </form>
+      </section>
+
+      <p id="auth-message" class="auth-message" role="status"></p>
     </section>
+  </div>
 
-    <div id="auth-user" class="auth-user" hidden>
-      Signed in as <strong id="auth-username"></strong>
-      <button type="button" id="logout-btn" class="link-btn">Sign out</button>
-    </div>
-    <p id="auth-message" class="auth-message" role="status"></p>
-  </header>
-
-  <section id="my-checklist" class="checklist" hidden>
-    <h2 class="checklist__title">My cards</h2>
-    <ul id="my-checklist-list" class="checklist__list"></ul>
-  </section>
-
-  <section id="admin-panel" class="admin-panel" hidden>
-    <h2 class="checklist__title">Fulfillment checklist</h2>
-    <p id="admin-alert" class="admin-alert" hidden></p>
-    <ul id="admin-list" class="checklist__list admin-list"></ul>
-  </section>
-
-  <main class="shop" id="shop" hidden>
-    <section class="energy-column" aria-labelledby="grass-energy-title">
-      <h2 class="energy-column__title" id="grass-energy-title">
-        <svg class="energy-symbol energy-symbol--grass" viewBox="0 0 64 64" width="52" height="52" aria-hidden="true">
-          <circle cx="32" cy="32" r="28" fill="#6cc24a" stroke="#3d8f22" stroke-width="3"/>
-          <text x="32" y="32" text-anchor="middle" dominant-baseline="central" fill="#0f2a08" font-size="30" font-weight="700" font-family="Segoe UI, system-ui, sans-serif">A</text>
-        </svg>
-        <span class="visually-hidden">Grass energy</span>
-      </h2>
-      <div class="energy-column__cards"></div>
-    </section>
-
-    <section class="energy-column" aria-labelledby="fighting-energy-title">
-      <h2 class="energy-column__title" id="fighting-energy-title">
-        <svg class="energy-symbol energy-symbol--fighting" viewBox="0 0 64 64" width="52" height="52" aria-hidden="true">
-          <circle cx="32" cy="32" r="28" fill="#f2851d" stroke="#b8560d" stroke-width="3"/>
-          <path fill="none" stroke="#1e1400" stroke-width="5.5" stroke-linecap="round" d="M21 21 L43 43 M43 21 L21 43"/>
-        </svg>
-        <span class="visually-hidden">Fighting energy</span>
-      </h2>
-      <div class="energy-column__cards">
-        <article class="listing">
-          <figure class="card-photo-wrap">
-            <img class="card-photo" src="ant-army-card.jpg?v=9" width="532" height="922" alt="A.N.T Army trading card">
-          </figure>
-          <button type="button" class="price-btn" data-card-id="ant_army" data-price="55">55 coin</button>
-        </article>
-        <article class="listing">
-          <figure class="card-photo-wrap">
-            <img class="card-photo" src="powpow-card.jpg?v=1" width="605" height="855" alt="Powpow trading card">
-          </figure>
-          <button type="button" class="price-btn" data-card-id="powpow" data-price="30">30 coin</button>
-        </article>
-        <article class="listing">
-          <figure class="card-photo-wrap">
-            <img class="card-photo" src="power-pusher-card.jpg?v=1" width="525" height="713" alt="Power Pusher trading card">
-          </figure>
-          <button type="button" class="price-btn" data-card-id="power_pusher" data-price="35">35 coin</button>
-        </article>
-        <article class="listing">
-          <figure class="card-photo-wrap">
-            <img class="card-photo" src="pure-power-crusher-card.jpg?v=1" width="525" height="715" alt="Pure Power Crusher trading card">
-          </figure>
-          <button type="button" class="price-btn" data-card-id="pure_power_crusher" data-price="45">45 coin</button>
-        </article>
+  <div id="shop-screen" class="screen screen--shop" hidden>
+    <header class="shop-header">
+      <h1 class="shop-header__title">Buddy Battle <span>Card Shop</span></h1>
+      <div class="shop-header__bar">
+        <p class="coin-line"><span id="coin-balance">0</span> coin</p>
+        <p class="shop-header__user">
+          Signed in as <strong id="auth-username"></strong>
+          <button type="button" id="logout-btn" class="link-btn">Sign out</button>
+        </p>
       </div>
+      <p id="shop-message" class="shop-message" role="status"></p>
+    </header>
+
+    <section id="my-checklist" class="checklist">
+      <h2 class="checklist__title">My cards</h2>
+      <ul id="my-checklist-list" class="checklist__list"></ul>
     </section>
 
-    <section class="energy-column" aria-labelledby="psychic-energy-title">
-      <h2 class="energy-column__title" id="psychic-energy-title">
-        <svg class="energy-symbol energy-symbol--psychic" viewBox="0 0 64 64" width="52" height="52" aria-hidden="true">
-          <circle cx="32" cy="32" r="28" fill="#a66bff" stroke="#6f3fbd" stroke-width="3"/>
-          <text x="32" y="32" text-anchor="middle" dominant-baseline="central" fill="#1e0838" font-size="30" font-weight="700" font-family="Segoe UI, system-ui, sans-serif">E</text>
-        </svg>
-        <span class="visually-hidden">Psychic energy</span>
-      </h2>
-      <div class="energy-column__cards">
-        <article class="listing">
-          <figure class="card-photo-wrap">
-            <img class="card-photo" src="portal-mage-card.jpg?v=1" width="639" height="974" alt="Portal mage trading card">
-          </figure>
-          <button type="button" class="price-btn" data-card-id="portal_mage" data-price="25">25 coin</button>
-        </article>
-        <article class="listing">
-          <figure class="card-photo-wrap">
-            <img class="card-photo" src="archmage-card.jpg?v=1" width="778" height="1024" alt="Archmage trading card">
-          </figure>
-          <button type="button" class="price-btn" data-card-id="archmage" data-price="125">125 coin</button>
-        </article>
-        <article class="listing">
-          <figure class="card-photo-wrap">
-            <img class="card-photo" src="royal-archmage-card.jpg?v=1" width="658" height="858" alt="Royal Archmage trading card">
-          </figure>
-          <button type="button" class="price-btn" data-card-id="royal_archmage" data-price="85">85 coin</button>
-        </article>
-      </div>
+    <section id="admin-panel" class="admin-panel" hidden>
+      <h2 class="checklist__title">Fulfillment checklist</h2>
+      <p id="admin-alert" class="admin-alert" hidden></p>
+      <ul id="admin-list" class="checklist__list admin-list"></ul>
     </section>
-  </main>
+
+    <main class="shop" id="shop">
+      <section class="energy-column" aria-labelledby="grass-energy-title">
+        <h2 class="energy-column__title" id="grass-energy-title">
+          <svg class="energy-symbol energy-symbol--grass" viewBox="0 0 64 64" width="52" height="52" aria-hidden="true">
+            <circle cx="32" cy="32" r="28" fill="#6cc24a" stroke="#3d8f22" stroke-width="3"/>
+            <text x="32" y="32" text-anchor="middle" dominant-baseline="central" fill="#0f2a08" font-size="30" font-weight="700" font-family="Segoe UI, system-ui, sans-serif">A</text>
+          </svg>
+          <span class="visually-hidden">Grass energy</span>
+        </h2>
+        <div class="energy-column__cards"></div>
+      </section>
+
+      <section class="energy-column" aria-labelledby="fighting-energy-title">
+        <h2 class="energy-column__title" id="fighting-energy-title">
+          <svg class="energy-symbol energy-symbol--fighting" viewBox="0 0 64 64" width="52" height="52" aria-hidden="true">
+            <circle cx="32" cy="32" r="28" fill="#f2851d" stroke="#b8560d" stroke-width="3"/>
+            <path fill="none" stroke="#1e1400" stroke-width="5.5" stroke-linecap="round" d="M21 21 L43 43 M43 21 L21 43"/>
+          </svg>
+          <span class="visually-hidden">Fighting energy</span>
+        </h2>
+        <div class="energy-column__cards">
+          <article class="listing">
+            <figure class="card-photo-wrap">
+              <img class="card-photo" src="ant-army-card.jpg?v=9" width="532" height="922" alt="A.N.T Army trading card">
+            </figure>
+            <button type="button" class="price-btn" data-card-id="ant_army" data-price="55">55 coin</button>
+          </article>
+          <article class="listing">
+            <figure class="card-photo-wrap">
+              <img class="card-photo" src="powpow-card.jpg?v=1" width="605" height="855" alt="Powpow trading card">
+            </figure>
+            <button type="button" class="price-btn" data-card-id="powpow" data-price="30">30 coin</button>
+          </article>
+          <article class="listing">
+            <figure class="card-photo-wrap">
+              <img class="card-photo" src="power-pusher-card.jpg?v=1" width="525" height="713" alt="Power Pusher trading card">
+            </figure>
+            <button type="button" class="price-btn" data-card-id="power_pusher" data-price="35">35 coin</button>
+          </article>
+          <article class="listing">
+            <figure class="card-photo-wrap">
+              <img class="card-photo" src="pure-power-crusher-card.jpg?v=1" width="525" height="715" alt="Pure Power Crusher trading card">
+            </figure>
+            <button type="button" class="price-btn" data-card-id="pure_power_crusher" data-price="45">45 coin</button>
+          </article>
+        </div>
+      </section>
+
+      <section class="energy-column" aria-labelledby="psychic-energy-title">
+        <h2 class="energy-column__title" id="psychic-energy-title">
+          <svg class="energy-symbol energy-symbol--psychic" viewBox="0 0 64 64" width="52" height="52" aria-hidden="true">
+            <circle cx="32" cy="32" r="28" fill="#a66bff" stroke="#6f3fbd" stroke-width="3"/>
+            <text x="32" y="32" text-anchor="middle" dominant-baseline="central" fill="#1e0838" font-size="30" font-weight="700" font-family="Segoe UI, system-ui, sans-serif">E</text>
+          </svg>
+          <span class="visually-hidden">Psychic energy</span>
+        </h2>
+        <div class="energy-column__cards">
+          <article class="listing">
+            <figure class="card-photo-wrap">
+              <img class="card-photo" src="portal-mage-card.jpg?v=1" width="639" height="974" alt="Portal mage trading card">
+            </figure>
+            <button type="button" class="price-btn" data-card-id="portal_mage" data-price="25">25 coin</button>
+          </article>
+          <article class="listing">
+            <figure class="card-photo-wrap">
+              <img class="card-photo" src="archmage-card.jpg?v=1" width="778" height="1024" alt="Archmage trading card">
+            </figure>
+            <button type="button" class="price-btn" data-card-id="archmage" data-price="125">125 coin</button>
+          </article>
+          <article class="listing">
+            <figure class="card-photo-wrap">
+              <img class="card-photo" src="royal-archmage-card.jpg?v=1" width="658" height="858" alt="Royal Archmage trading card">
+            </figure>
+            <button type="button" class="price-btn" data-card-id="royal_archmage" data-price="85">85 coin</button>
+          </article>
+        </div>
+      </section>
+    </main>
+  </div>
   <script src="app.js" defer></script>
 </body>
 </html>

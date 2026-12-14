@@ -16,7 +16,7 @@ if (fs.existsSync(envPath)) {
 }
 const crypto = require("crypto");
 const bcrypt = require("bcryptjs");
-const { getSql, migrate } = require("./db");
+const { getSql, migrate, resolveDatabaseUrl } = require("./db");
 const { getCard } = require("./catalog");
 
 const root = path.join(__dirname, "public");
@@ -383,7 +383,7 @@ async function handler(req, res) {
 
   if (urlPath.startsWith("/api/")) {
     try {
-      if (!process.env.DATABASE_URL) {
+      if (!resolveDatabaseUrl()) {
         sendJson(res, 503, { error: "Database not configured." });
         return;
       }
@@ -399,7 +399,7 @@ async function handler(req, res) {
 }
 
 async function start() {
-  if (!process.env.DATABASE_URL) {
+  if (!resolveDatabaseUrl()) {
     console.warn("DATABASE_URL is not set — API routes will return 503 until configured.");
   } else {
     await migrate();

@@ -2,12 +2,9 @@ let currentUser = null;
 let lastAdminPending = 0;
 
 const els = {
-  shop: document.getElementById("shop"),
-  coinLine: document.getElementById("coin-line"),
-  authGateHint: document.getElementById("auth-gate-hint"),
+  authScreen: document.getElementById("auth-screen"),
+  shopScreen: document.getElementById("shop-screen"),
   coinBalance: document.getElementById("coin-balance"),
-  authGuest: document.getElementById("auth-guest"),
-  authUser: document.getElementById("auth-user"),
   authUsername: document.getElementById("auth-username"),
   signupForm: document.getElementById("signup-form"),
   loginForm: document.getElementById("login-form"),
@@ -17,7 +14,8 @@ const els = {
   adminPanel: document.getElementById("admin-panel"),
   adminAlert: document.getElementById("admin-alert"),
   adminList: document.getElementById("admin-list"),
-  authMessage: document.getElementById("auth-message")
+  authMessage: document.getElementById("auth-message"),
+  shopMessage: document.getElementById("shop-message")
 };
 
 async function api(path, options = {}) {
@@ -30,7 +28,7 @@ async function api(path, options = {}) {
   if (!res.ok) {
     const msg =
       res.status === 503 && data.error === "Database not configured."
-        ? "Database not set up on the server. Add DATABASE_URL in Render (Neon pooled connection string), then redeploy."
+        ? "Server database isn’t connected. In Render → buddy-battle-card-shop → Environment, paste DATABASE_URL from your Neon pooled URL (same as local .env), save, and redeploy."
         : data.error || "Request failed";
     throw new Error(msg);
   }
@@ -41,33 +39,33 @@ function showAuthMessage(text) {
   els.authMessage.textContent = text || "";
 }
 
+function showShopMessage(text) {
+  els.shopMessage.textContent = text || "";
+}
+
 function setUser(user) {
   currentUser = user;
   if (user) {
-    els.authGuest.hidden = true;
-    els.authGateHint.hidden = true;
-    els.coinLine.hidden = false;
-    els.shop.hidden = false;
-    els.authUser.hidden = false;
+    els.authScreen.hidden = true;
+    els.shopScreen.hidden = false;
     els.authUsername.textContent = user.username;
     els.coinBalance.textContent = String(user.coins);
     els.myChecklist.hidden = false;
     els.adminPanel.hidden = !user.isAdmin;
+    showAuthMessage("");
     if (user.isAdmin) {
       refreshAdmin();
     }
     refreshMyPurchases();
   } else {
-    els.authGuest.hidden = false;
-    els.authGateHint.hidden = false;
-    els.coinLine.hidden = true;
-    els.shop.hidden = true;
-    els.authUser.hidden = true;
-    els.coinBalance.textContent = "—";
+    els.authScreen.hidden = false;
+    els.shopScreen.hidden = true;
+    els.coinBalance.textContent = "0";
     els.myChecklist.hidden = true;
     els.adminPanel.hidden = true;
     els.myChecklistList.innerHTML = "";
     els.adminList.innerHTML = "";
+    showShopMessage("");
   }
   updateBuyButtons();
 }
@@ -122,7 +120,7 @@ function renderAdminItem(p) {
       await api(`/api/admin/purchases/${p.id}/fulfill`, { method: "POST" });
       await refreshAdmin();
     } catch (err) {
-      showAuthMessage(err.message);
+      showShopMessage(err.message);
       cb.checked = false;
     }
   });
@@ -202,10 +200,10 @@ document.querySelectorAll(".price-btn[data-card-id]").forEach((btn) => {
     const pickupName = window.prompt("What name should we give the card to?");
     if (pickupName === null) return;
     if (!pickupName.trim()) {
-      showAuthMessage("Enter a name for pickup.");
+      showShopMessage("Enter a name for pickup.");
       return;
     }
-    showAuthMessage("");
+    showShopMessage("");
     try {
       const data = await api("/api/purchase", {
         method: "POST",
@@ -217,7 +215,7 @@ document.querySelectorAll(".price-btn[data-card-id]").forEach((btn) => {
       await refreshMyPurchases();
       if (currentUser.isAdmin) await refreshAdmin();
     } catch (err) {
-      showAuthMessage(err.message);
+      showShopMessage(err.message);
     }
   });
 });

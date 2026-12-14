@@ -16,18 +16,64 @@ body {
   background: radial-gradient(circle at top, #34275f, var(--bg) 60%);
 }
 
-.site-header {
+.screen--auth {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
   padding: 24px;
+  background: radial-gradient(circle at center, #2a1f4d 0%, #120c22 70%);
 }
 
-h1 {
+.auth-card {
+  width: min(640px, 100%);
+  padding: 28px 26px 22px;
+  border-radius: 16px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: rgba(0, 0, 0, 0.35);
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.45);
+}
+
+.auth-card__title,
+.shop-header__title {
   margin: 0;
   font-size: clamp(1.5rem, 4vw, 2rem);
   font-weight: 700;
+  text-align: center;
 }
 
-h1 span {
+.auth-card__lead {
+  margin: 10px 0 22px;
+  text-align: center;
+  color: rgba(255, 255, 255, 0.82);
+}
+
+.shop-header__title span,
+.auth-card__title span {
   color: var(--accent);
+}
+
+.screen--shop {
+  min-height: 100vh;
+}
+
+.shop-header {
+  padding: 20px 24px 8px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+  background: rgba(0, 0, 0, 0.15);
+}
+
+.shop-header__bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 10px;
+}
+
+.shop-header__user {
+  margin: 0;
 }
 
 .shop {
@@ -133,21 +179,16 @@ h1 span {
 }
 
 .coin-line {
-  margin: 8px 0 16px;
+  margin: 0;
   font-size: 1.2rem;
   font-weight: 700;
   color: var(--accent);
 }
 
-.auth-gate-hint {
-  margin: 0 0 16px;
-  font-size: 1.05rem;
-  color: rgba(255, 255, 255, 0.85);
-}
-
 .auth-panel {
   display: flex;
   flex-wrap: wrap;
+  justify-content: center;
   gap: 20px;
   margin-bottom: 8px;
 }
@@ -192,10 +233,6 @@ h1 span {
   background: linear-gradient(180deg, #ffe066, var(--accent));
 }
 
-.auth-user {
-  margin-bottom: 8px;
-}
-
 .link-btn {
   margin-left: 10px;
   padding: 0;
@@ -205,10 +242,19 @@ h1 span {
   text-decoration: underline;
 }
 
-.auth-message {
+.auth-message,
+.shop-message {
   min-height: 1.25em;
-  margin: 6px 0 0;
+  margin: 12px 0 0;
   color: #ffb4b4;
+}
+
+.shop-message {
+  margin-top: 8px;
+}
+
+.auth-message {
+  text-align: center;
 }
 
 .checklist,
