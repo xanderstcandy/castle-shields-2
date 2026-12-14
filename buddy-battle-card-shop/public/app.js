@@ -1,0 +1,210 @@
+let currentUser = null;
+let lastAdminPending = 0;
+
+const els = {
+  coinBalance: document.getElementById("coin-balance"),
+  authGuest: document.getElementById("auth-guest"),
+  authUser: document.getElementById("auth-user"),
+  authUsername: document.getElementById("auth-username"),
+  signupForm: document.getElementById("signup-form"),
+  loginForm: document.getElementById("login-form"),
+  logoutBtn: document.getElementById("logout-btn"),
+  myChecklist: document.getElementById("my-checklist"),
+  myChecklistList: document.getElementById("my-checklist-list"),
+  adminPanel: document.getElementById("admin-panel"),
+  adminAlert: document.getElementById("admin-alert"),
+  adminList: document.getElementById("admin-list"),
+  authMessage: document.getElementById("auth-message")
+};
+
+async function api(path, options = {}) {
+  const res = await fetch(path, {
+    credentials: "same-origin",
+    headers: { "Content-Type": "application/json", ...(options.headers || {}) },
+    ...options
+  });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) {
+    throw new Error(data.error || "Request failed");
+  }
+  return data;
+}
+
+function showAuthMessage(text) {
+  els.authMessage.textContent = text || "";
+}
+
+function setUser(user) {
+  currentUser = user;
+  if (user) {
+    els.authGuest.hidden = true;
+    els.authUser.hidden = false;
+    els.authUsername.textContent = user.username;
+    els.coinBalance.textContent = String(user.coins);
+    els.myChecklist.hidden = false;
+    els.adminPanel.hidden = !user.isAdmin;
+    if (user.isAdmin) {
+      refreshAdmin();
+    }
+    refreshMyPurchases();
+  } else {
+    els.authGuest.hidden = false;
+    els.authUser.hidden = true;
+    els.coinBalance.textContent = "—";
+    els.myChecklist.hidden = true;
+    els.adminPanel.hidden = true;
+    els.myChecklistList.innerHTML = "";
+    els.adminList.innerHTML = "";
+  }
+  updateBuyButtons();
+}
+
+function updateBuyButtons() {
+  document.querySelectorAll(".price-btn[data-card-id]").forEach((btn) => {
+    const price = Number(btn.dataset.price);
+    const canBuy = currentUser && currentUser.coins >= price;
+    btn.disabled = !canBuy;
+    btn.title = !currentUser
+      ? "Sign in to buy"
+      : !canBuy
+        ? "Not enough coin"
+        : "";
+  });
+}
+
+async function refreshMe() {
+  const data = await api("/api/me");
+  setUser(data.user);
+}
+
+async function refreshMyPurchases() {
+  if (!currentUser) return;
+  const data = await api("/api/my-purchases");
+  els.myChecklistList.innerHTML = "";
+  for (const p of data.purchases) {
+    const li = document.createElement("li");
+    li.textContent = `${p.cardName} → ${p.pickupName}`;
+    els.myChecklistList.append(li);
+  }
+}
+
+function renderAdminItem(p) {
+  const li = document.createElement("li");
+  li.className = p.fulfilled ? "admin-item admin-item--done" : "admin-item";
+  if (!p.fulfilled) li.classList.add("admin-item--pending");
+
+  const label = document.createElement("label");
+  const cb = document.createElement("input");
+  cb.type = "checkbox";
+  cb.checked = p.fulfilled;
+  cb.disabled = p.fulfilled;
+  cb.addEventListener("change", async () => {
+    try {
+      await api(`/api/admin/purchases/${p.id}/fulfill`, { method: "POST" });
+      await refreshAdmin();
+    } catch (err) {
+      showAuthMessage(err.message);
+      cb.checked = false;
+    }
+  });
+
+  const text = document.createElement("span");
+  text.textContent = `${p.cardName} → ${p.pickupName} (${p.buyerUsername}, ${p.price} coin)`;
+
+  label.append(cb, text);
+  li.append(label);
+  return li;
+}
+
+async function refreshAdmin() {
+  if (!currentUser?.isAdmin) return;
+  const data = await api("/api/admin/purchases");
+  const pending = data.purchases.filter((p) => !p.fulfilled).length;
+  if (pending > lastAdminPending) {
+    els.adminAlert.hidden = false;
+    els.adminAlert.textContent = `New order${pending > 1 ? "s" : ""} to fulfill!`;
+  }
+  lastAdminPending = pending;
+
+  els.adminList.innerHTML = "";
+  for (const p of data.purchases) {
+    els.adminList.append(renderAdminItem(p));
+  }
+}
+
+els.signupForm?.addEventListener("submit", async (e) => {
+  e.preventDefault();
+  showAuthMessage("");
+  const fd = new FormData(e.target);
+  try {
+    const data = await api("/api/signup", {
+      method: "POST",
+      body: JSON.stringify({
+        username: fd.get("username"),
+        password: fd.get("password")
+      })
+    });
+    setUser(data.user);
+    e.target.reset();
+  } catch (err) {
+    showAuthMessage(err.message);
+  }
+});
+
+els.loginForm?.addEventListener("submit", async (e) => {
+  e.preventDefault();
+  showAuthMessage("");
+  const fd = new FormData(e.target);
+  try {
+    const data = await api("/api/login", {
+      method: "POST",
+      body: JSON.stringify({
+        username: fd.get("username"),
+        password: fd.get("password")
+      })
+    });
+    setUser(data.user);
+    e.target.reset();
+  } catch (err) {
+    showAuthMessage(err.message);
+  }
+});
+
+els.logoutBtn?.addEventListener("click", async () => {
+  await api("/api/logout", { method: "POST" });
+  setUser(null);
+  showAuthMessage("");
+});
+
+document.querySelectorAll(".price-btn[data-card-id]").forEach((btn) => {
+  btn.addEventListener("click", async () => {
+    if (!currentUser || btn.disabled) return;
+    const cardId = btn.dataset.cardId;
+    const pickupName = window.prompt("What name should we give the card to?");
+    if (pickupName === null) return;
+    if (!pickupName.trim()) {
+      showAuthMessage("Enter a name for pickup.");
+      return;
+    }
+    showAuthMessage("");
+    try {
+      const data = await api("/api/purchase", {
+        method: "POST",
+        body: JSON.stringify({ cardId, pickupName: pickupName.trim() })
+      });
+      currentUser.coins = data.coins;
+      els.coinBalance.textContent = String(data.coins);
+      updateBuyButtons();
+      await refreshMyPurchases();
+      if (currentUser.isAdmin) await refreshAdmin();
+    } catch (err) {
+      showAuthMessage(err.message);
+    }
+  });
+});
+
+refreshMe().catch(console.error);
+
+setInterval(() => {
+  if (currentUser?.isAdmin) refreshAdmin().catch(console.error);
+}, 5000);
