@@ -24,9 +24,14 @@ if (-not $dbUrl) {
   exit 1
 }
 
-$body = @{ envVars = @(@{ key = "DATABASE_URL"; value = $dbUrl }, @{ key = "NODE_ENV"; value = "production" }) } | ConvertTo-Json -Depth 5
-$headers = @{ Authorization = "Bearer $apiKey"; "Content-Type" = "application/json" }
+$headers = @{
+  Authorization = "Bearer $apiKey"
+  "Content-Type" = "application/json"
+  Accept = "application/json"
+}
 
 Write-Host "Updating environment on service $ServiceId ..."
-Invoke-RestMethod -Method Put -Uri "https://api.render.com/v1/services/$ServiceId/env-vars" -Headers $headers -Body $body | Out-Null
-Write-Host "Done. Trigger a deploy in Render (or wait for auto-deploy) if sign-in still fails."
+Invoke-RestMethod -Method Put -Uri "https://api.render.com/v1/services/$ServiceId/env-vars/DATABASE_URL" -Headers $headers -Body (@{ value = $dbUrl } | ConvertTo-Json) | Out-Null
+Invoke-RestMethod -Method Put -Uri "https://api.render.com/v1/services/$ServiceId/env-vars/NODE_ENV" -Headers $headers -Body (@{ value = "production" } | ConvertTo-Json) | Out-Null
+$deploy = Invoke-RestMethod -Method Post -Uri "https://api.render.com/v1/services/$ServiceId/deploys" -Headers $headers -Body "{}"
+Write-Host "Done. Deploy $($deploy.id) status $($deploy.status)."
