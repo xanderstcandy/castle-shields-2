@@ -102,6 +102,13 @@ async function refreshMyPurchases() {
   if (!currentUser) return;
   const data = await api("/api/my-purchases");
   els.myChecklistList.innerHTML = "";
+  if (!data.purchases.length) {
+    const li = document.createElement("li");
+    li.className = "checklist__empty";
+    li.textContent = "No cards waiting — buys show here until Xander checks them off.";
+    els.myChecklistList.append(li);
+    return;
+  }
   for (const p of data.purchases) {
     const li = document.createElement("li");
     li.textContent = `${p.cardName} → ${p.pickupName}`;
@@ -111,14 +118,11 @@ async function refreshMyPurchases() {
 
 function renderAdminItem(p) {
   const li = document.createElement("li");
-  li.className = p.fulfilled ? "admin-item admin-item--done" : "admin-item";
-  if (!p.fulfilled) li.classList.add("admin-item--pending");
+  li.className = "admin-item admin-item--pending";
 
   const label = document.createElement("label");
   const cb = document.createElement("input");
   cb.type = "checkbox";
-  cb.checked = p.fulfilled;
-  cb.disabled = p.fulfilled;
   cb.addEventListener("change", async () => {
     try {
       await api(`/api/admin/purchases/${p.id}/fulfill`, { method: "POST" });
@@ -140,14 +144,24 @@ function renderAdminItem(p) {
 async function refreshAdmin() {
   if (!currentUser?.isAdmin) return;
   const data = await api("/api/admin/purchases");
-  const pending = data.purchases.filter((p) => !p.fulfilled).length;
+  const pending = data.purchases.length;
   if (pending > lastAdminPending) {
     els.adminAlert.hidden = false;
     els.adminAlert.textContent = `New order${pending > 1 ? "s" : ""} to fulfill!`;
   }
+  if (pending === 0) {
+    els.adminAlert.hidden = true;
+  }
   lastAdminPending = pending;
 
   els.adminList.innerHTML = "";
+  if (!data.purchases.length) {
+    const li = document.createElement("li");
+    li.className = "checklist__empty";
+    li.textContent = "No open orders.";
+    els.adminList.append(li);
+    return;
+  }
   for (const p of data.purchases) {
     els.adminList.append(renderAdminItem(p));
   }
@@ -227,5 +241,7 @@ document.querySelectorAll(".price-btn[data-card-id]").forEach((btn) => {
 refreshMe();
 
 setInterval(() => {
-  if (currentUser?.isAdmin) refreshAdmin().catch(console.error);
+  if (!currentUser) return;
+  refreshMyPurchases().catch(() => {});
+  if (currentUser.isAdmin) refreshAdmin().catch(() => {});
 }, 5000);

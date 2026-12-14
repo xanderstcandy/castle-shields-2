@@ -288,7 +288,7 @@ async function handleApi(req, res, urlPath) {
     const rows = await sql`
       SELECT id, card_name, pickup_name, price, created_at, fulfilled_at
       FROM purchases
-      WHERE user_id = ${user.id}
+      WHERE user_id = ${user.id} AND fulfilled_at IS NULL
       ORDER BY created_at DESC
     `;
     sendJson(res, 200, { purchases: rows.map(formatPurchase) });
@@ -306,6 +306,7 @@ async function handleApi(req, res, urlPath) {
       const rows = await sql`
         SELECT id, buyer_username, pickup_name, card_name, price, created_at, fulfilled_at
         FROM purchases
+        WHERE fulfilled_at IS NULL
         ORDER BY created_at DESC
         LIMIT 200
       `;
@@ -317,16 +318,15 @@ async function handleApi(req, res, urlPath) {
     if (req.method === "POST" && fulfillMatch) {
       const purchaseId = Number(fulfillMatch[1]);
       const rows = await sql`
-        UPDATE purchases
-        SET fulfilled_at = NOW()
+        DELETE FROM purchases
         WHERE id = ${purchaseId} AND fulfilled_at IS NULL
-        RETURNING id, card_name, pickup_name, fulfilled_at
+        RETURNING id, card_name, pickup_name, buyer_username, price
       `;
       if (!rows.length) {
-        sendJson(res, 404, { error: "Purchase not found or already fulfilled." });
+        sendJson(res, 404, { error: "Purchase not found or already completed." });
         return;
       }
-      sendJson(res, 200, { purchase: formatPurchase(rows[0]) });
+      sendJson(res, 200, { deleted: true, id: rows[0].id });
       return;
     }
   }
