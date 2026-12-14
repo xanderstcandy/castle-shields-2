@@ -425,7 +425,9 @@ function serveStatic(req, res, urlPath) {
     const ext = path.extname(resolvedPath);
     res.writeHead(200, {
       "Content-Type": types[ext] || "application/octet-stream",
-      "Cache-Control": [".html", ".js", ".css"].includes(ext) ? "no-cache" : "public, max-age=86400"
+      "Cache-Control": [".html", ".js", ".css"].includes(ext)
+        ? "no-store, no-cache, must-revalidate"
+        : "public, max-age=86400"
     });
     res.end(data);
   });
