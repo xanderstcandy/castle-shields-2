@@ -25,5 +25,7 @@ CREATE TABLE IF NOT EXISTS purchases (
   fulfilled_at TIMESTAMPTZ
 );
 
+-- Open checklist rows only; admin fulfill DELETEs the row in Neon.
+
 CREATE INDEX IF NOT EXISTS purchases_fulfill_created_idx
   ON purchases (fulfilled_at, created_at DESC);

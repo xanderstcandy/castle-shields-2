@@ -50,6 +50,7 @@ async function migrate() {
   )`;
   await db`CREATE INDEX IF NOT EXISTS purchases_fulfill_created_idx
     ON purchases (fulfilled_at, created_at DESC)`;
+  await db`DELETE FROM purchases WHERE fulfilled_at IS NOT NULL`;
 }
 
 module.exports = { getSql, migrate, resolveDatabaseUrl };
