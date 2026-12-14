@@ -113,8 +113,8 @@ async function refreshMe() {
     const data = await api("/api/me");
     if (gen !== meRequestGen) return;
     if (currentUser) return;
-    updateAuthGate(data.user);
-    if (!data.user) showAuthMessage("");
+    updateAuthGate(data.user?.username ? data.user : null);
+    if (!data.user?.username) showAuthMessage("");
   } catch (err) {
     if (gen !== meRequestGen) return;
     if (!currentUser) {

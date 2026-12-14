@@ -16,7 +16,9 @@ body {
   background: radial-gradient(circle at top, #34275f, var(--bg) 60%);
 }
 
-.screen[hidden] {
+.screen[hidden],
+.auth-resume[hidden],
+#auth-guest[hidden] {
   display: none !important;
 }
 
