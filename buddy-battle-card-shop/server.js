@@ -130,11 +130,26 @@ function normalizePickupName(value) {
   return String(value || "").trim().slice(0, 64);
 }
 
+async function parseJsonBody(req, res) {
+  const text = await readBody(req);
+  if (!text.trim()) {
+    sendJson(res, 400, { error: "Request body required." });
+    return null;
+  }
+  try {
+    return JSON.parse(text);
+  } catch {
+    sendJson(res, 400, { error: "Invalid JSON." });
+    return null;
+  }
+}
+
 async function handleApi(req, res, urlPath) {
   const sql = getSql();
 
   if (req.method === "POST" && urlPath === "/api/signup") {
-    const body = JSON.parse(await readBody(req));
+    const body = await parseJsonBody(req, res);
+    if (!body) return;
     const username = normalizeUsername(body.username);
     const password = String(body.password || "");
     if (username.length < 2 || username.length > 32) {
@@ -173,7 +188,8 @@ async function handleApi(req, res, urlPath) {
   }
 
   if (req.method === "POST" && urlPath === "/api/login") {
-    const body = JSON.parse(await readBody(req));
+    const body = await parseJsonBody(req, res);
+    if (!body) return;
     const username = normalizeUsername(body.username);
     const password = String(body.password || "");
     const rows = await sql`
@@ -233,7 +249,8 @@ async function handleApi(req, res, urlPath) {
       sendJson(res, 401, { error: "Sign in to buy cards." });
       return;
     }
-    const body = JSON.parse(await readBody(req));
+    const body = await parseJsonBody(req, res);
+    if (!body) return;
     const cardId = String(body.cardId || "");
     const pickupName = normalizePickupName(body.pickupName);
     if (!pickupName) {
@@ -322,7 +339,8 @@ async function handleApi(req, res, urlPath) {
     const coinsMatch = urlPath.match(/^\/api\/admin\/users\/([^/]+)\/coins$/);
     if (req.method === "POST" && coinsMatch) {
       const username = decodeURIComponent(coinsMatch[1]);
-      const body = JSON.parse(await readBody(req));
+      const body = await parseJsonBody(req, res);
+      if (!body) return;
       const coins = Number(body.coins);
       if (!Number.isInteger(coins) || coins < 0 || coins > 999999) {
         sendJson(res, 400, { error: "Coins must be a whole number from 0 to 999999." });

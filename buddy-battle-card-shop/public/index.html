@@ -11,7 +11,7 @@
   <div id="auth-screen" class="screen screen--auth">
     <section class="auth-card">
       <h1 class="auth-card__title">Buddy Battle <span>Card Shop</span></h1>
-      <p class="auth-card__lead">Sign in or create an account to open the shop. Accounts and your card list are saved on the server.</p>
+      <p class="auth-card__lead">Sign in or create an account to open the shop. Every account (username, password, coins) is stored in Neon and stays there until you sign in again.</p>
 
       <section id="auth-resume" class="auth-resume" hidden>
         <p class="auth-resume__text">You’re signed in as <strong id="resume-username"></strong>.</p>
@@ -51,7 +51,7 @@
       <p id="shop-message" class="shop-message" role="status"></p>
     </header>
 
-    <section id="my-checklist" class="checklist">
+    <section id="my-checklist" class="checklist" hidden>
       <h2 class="checklist__title">My cards</h2>
       <ul id="my-checklist-list" class="checklist__list"></ul>
     </section>

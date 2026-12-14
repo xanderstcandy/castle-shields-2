@@ -55,7 +55,7 @@ function showShopMessage(text) {
 function updateAuthGate(sessionUser) {
   savedSessionUser = sessionUser;
   if (currentUser) return;
-  if (sessionUser) {
+  if (sessionUser?.username) {
     els.authResume.hidden = false;
     els.authGuest.hidden = true;
     els.resumeUsername.textContent = sessionUser.username;
