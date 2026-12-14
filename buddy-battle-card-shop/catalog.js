@@ -1,4 +1,5 @@
 const CATALOG = {
+  unihorn: { name: "unihorn", price: 40, energy: "A" },
   ant_army: { name: "A.N.T Army", price: 55, energy: "X" },
   powpow: { name: "powpow", price: 30, energy: "X" },
   power_pusher: { name: "Power Pusher", price: 35, energy: "X" },
