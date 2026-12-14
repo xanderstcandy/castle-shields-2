@@ -189,6 +189,34 @@ body {
   color: var(--accent);
 }
 
+.auth-resume {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 8px;
+  padding: 16px;
+  border-radius: 12px;
+  background: rgba(255, 204, 51, 0.12);
+  border: 1px solid rgba(255, 204, 51, 0.35);
+}
+
+.auth-resume__text {
+  margin: 0;
+  text-align: center;
+}
+
+.auth-resume__enter {
+  font: inherit;
+  cursor: pointer;
+  padding: 12px 24px;
+  border: none;
+  border-radius: 10px;
+  font-weight: 700;
+  color: #2a1d00;
+  background: linear-gradient(180deg, #ffe066, var(--accent));
+}
+
 .auth-panel {
   display: flex;
   flex-wrap: wrap;

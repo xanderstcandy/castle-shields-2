@@ -13,6 +13,12 @@
       <h1 class="auth-card__title">Buddy Battle <span>Card Shop</span></h1>
       <p class="auth-card__lead">Sign in or create an account to open the shop. Accounts and your card list are saved on the server.</p>
 
+      <section id="auth-resume" class="auth-resume" hidden>
+        <p class="auth-resume__text">You’re signed in as <strong id="resume-username"></strong>.</p>
+        <button type="button" id="enter-shop-btn" class="auth-resume__enter">Enter shop</button>
+        <button type="button" id="resume-logout-btn" class="link-btn">Sign out</button>
+      </section>
+
       <section id="auth-guest" class="auth-panel">
         <form id="signup-form" class="auth-form">
           <h2 class="auth-form__title">Sign up</h2>
@@ -135,6 +141,6 @@
       </section>
     </main>
   </div>
-  <script src="app.js" defer></script>
+  <script src="app.js?v=3" defer></script>
 </body>
 </html>
