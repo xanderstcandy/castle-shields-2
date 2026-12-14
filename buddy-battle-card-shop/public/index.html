@@ -10,7 +10,8 @@
 <body>
   <header class="site-header">
   <h1>Buddy Battle <span>Card Shop</span></h1>
-    <p class="coin-line"><span id="coin-balance">—</span> coin</p>
+    <p id="coin-line" class="coin-line" hidden><span id="coin-balance">—</span> coin</p>
+    <p id="auth-gate-hint" class="auth-gate-hint">Sign in or sign up to enter the shop.</p>
 
     <section id="auth-guest" class="auth-panel">
       <form id="signup-form" class="auth-form">
@@ -45,7 +46,7 @@
     <ul id="admin-list" class="checklist__list admin-list"></ul>
   </section>
 
-  <main class="shop">
+  <main class="shop" id="shop" hidden>
     <section class="energy-column" aria-labelledby="grass-energy-title">
       <h2 class="energy-column__title" id="grass-energy-title">
         <svg class="energy-symbol energy-symbol--grass" viewBox="0 0 64 64" width="52" height="52" aria-hidden="true">

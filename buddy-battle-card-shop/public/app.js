@@ -2,6 +2,9 @@ let currentUser = null;
 let lastAdminPending = 0;
 
 const els = {
+  shop: document.getElementById("shop"),
+  coinLine: document.getElementById("coin-line"),
+  authGateHint: document.getElementById("auth-gate-hint"),
   coinBalance: document.getElementById("coin-balance"),
   authGuest: document.getElementById("auth-guest"),
   authUser: document.getElementById("auth-user"),
@@ -25,7 +28,11 @@ async function api(path, options = {}) {
   });
   const data = await res.json().catch(() => ({}));
   if (!res.ok) {
-    throw new Error(data.error || "Request failed");
+    const msg =
+      res.status === 503 && data.error === "Database not configured."
+        ? "Database not set up on the server. Add DATABASE_URL in Render (Neon pooled connection string), then redeploy."
+        : data.error || "Request failed";
+    throw new Error(msg);
   }
   return data;
 }
@@ -38,6 +45,9 @@ function setUser(user) {
   currentUser = user;
   if (user) {
     els.authGuest.hidden = true;
+    els.authGateHint.hidden = true;
+    els.coinLine.hidden = false;
+    els.shop.hidden = false;
     els.authUser.hidden = false;
     els.authUsername.textContent = user.username;
     els.coinBalance.textContent = String(user.coins);
@@ -49,6 +59,9 @@ function setUser(user) {
     refreshMyPurchases();
   } else {
     els.authGuest.hidden = false;
+    els.authGateHint.hidden = false;
+    els.coinLine.hidden = true;
+    els.shop.hidden = true;
     els.authUser.hidden = true;
     els.coinBalance.textContent = "—";
     els.myChecklist.hidden = true;
@@ -73,8 +86,14 @@ function updateBuyButtons() {
 }
 
 async function refreshMe() {
-  const data = await api("/api/me");
-  setUser(data.user);
+  try {
+    const data = await api("/api/me");
+    setUser(data.user);
+    if (data.user) showAuthMessage("");
+  } catch (err) {
+    setUser(null);
+    showAuthMessage(err.message);
+  }
 }
 
 async function refreshMyPurchases() {
@@ -203,7 +222,7 @@ document.querySelectorAll(".price-btn[data-card-id]").forEach((btn) => {
   });
 });
 
-refreshMe().catch(console.error);
+refreshMe();
 
 setInterval(() => {
   if (currentUser?.isAdmin) refreshAdmin().catch(console.error);
