@@ -16,6 +16,10 @@ body {
   background: radial-gradient(circle at top, #34275f, var(--bg) 60%);
 }
 
+.screen[hidden] {
+  display: none !important;
+}
+
 .screen--auth {
   min-height: 100vh;
   display: flex;

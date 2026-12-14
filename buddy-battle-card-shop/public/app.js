@@ -1,5 +1,6 @@
 let currentUser = null;
 let lastAdminPending = 0;
+let meRequestGen = 0;
 
 const els = {
   authScreen: document.getElementById("auth-screen"),
@@ -84,12 +85,15 @@ function updateBuyButtons() {
 }
 
 async function refreshMe() {
+  const gen = ++meRequestGen;
   try {
     const data = await api("/api/me");
+    if (gen !== meRequestGen) return;
     setUser(data.user);
     if (data.user) showAuthMessage("");
   } catch (err) {
-    setUser(null);
+    if (gen !== meRequestGen) return;
+    if (!currentUser) setUser(null);
     showAuthMessage(err.message);
   }
 }
