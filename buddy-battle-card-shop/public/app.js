@@ -170,7 +170,7 @@ async function refreshMyPurchases() {
   }
   for (const p of data.purchases) {
     const li = document.createElement("li");
-    li.textContent = `${p.cardName} → ${p.pickupName}`;
+    li.textContent = `${p.cardName} → ${p.pickupName} (${p.price} coin)`;
     els.myChecklistList.append(li);
   }
 }
@@ -193,7 +193,7 @@ function renderAdminItem(p) {
   });
 
   const text = document.createElement("span");
-  text.textContent = `${p.cardName} → ${p.pickupName} (${p.buyerUsername}, ${p.price} coin)`;
+  text.textContent = `${p.cardName} → ${p.pickupName} · ${p.buyerUsername} · ${p.price} coin`;
 
   label.append(cb, text);
   li.append(label);

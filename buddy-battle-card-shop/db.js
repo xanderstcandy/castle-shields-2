@@ -46,8 +46,10 @@ async function migrate() {
     card_name TEXT NOT NULL,
     price INTEGER NOT NULL,
     created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
-    fulfilled_at TIMESTAMPTZ
+    fulfilled_at TIMESTAMPTZ,
+    energy TEXT
   )`;
+  await db`ALTER TABLE purchases ADD COLUMN IF NOT EXISTS energy TEXT`;
   await db`CREATE INDEX IF NOT EXISTS purchases_fulfill_created_idx
     ON purchases (fulfilled_at, created_at DESC)`;
   await db`DELETE FROM purchases WHERE fulfilled_at IS NOT NULL`;

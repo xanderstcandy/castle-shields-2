@@ -17,7 +17,7 @@ if (fs.existsSync(envPath)) {
 const crypto = require("crypto");
 const bcrypt = require("bcryptjs");
 const { getSql, migrate, resolveDatabaseUrl } = require("./db");
-const { getCard } = require("./catalog");
+const { getCard, getPurchaseLabel } = require("./catalog");
 
 const root = path.join(__dirname, "public");
 const port = Number(process.env.PORT) || 3005;
@@ -271,17 +271,18 @@ async function handleApi(req, res, urlPath) {
         RETURNING id, coins
       )
       INSERT INTO purchases (
-        user_id, buyer_username, pickup_name, card_id, card_name, price
+        user_id, buyer_username, pickup_name, card_id, card_name, price, energy
       )
       SELECT
         debit.id,
         ${user.username},
         ${pickupName},
         ${cardId},
-        ${card.name},
-        ${card.price}
+        ${getPurchaseLabel(card)},
+        ${card.price},
+        ${card.energy}
       FROM debit
-      RETURNING id, card_name, pickup_name, price, created_at, fulfilled_at,
+      RETURNING id, card_name, pickup_name, price, energy, created_at, fulfilled_at,
         (SELECT coins FROM debit LIMIT 1) AS coins
     `;
     if (!purchaseRows.length) {
@@ -303,7 +304,7 @@ async function handleApi(req, res, urlPath) {
       return;
     }
     const rows = await sql`
-      SELECT id, card_name, pickup_name, price, created_at, fulfilled_at
+      SELECT id, card_name, pickup_name, price, energy, created_at, fulfilled_at
       FROM purchases
       WHERE user_id = ${user.id}
       ORDER BY created_at DESC
@@ -364,7 +365,7 @@ async function handleApi(req, res, urlPath) {
 
     if (req.method === "GET" && urlPath === "/api/admin/purchases") {
       const rows = await sql`
-        SELECT id, buyer_username, pickup_name, card_name, price, created_at, fulfilled_at
+        SELECT id, buyer_username, pickup_name, card_name, price, energy, created_at, fulfilled_at
         FROM purchases
         ORDER BY created_at DESC
         LIMIT 200
@@ -400,6 +401,7 @@ function formatPurchase(row) {
     pickupName: row.pickup_name,
     buyerUsername: row.buyer_username,
     price: row.price,
+    energyColumn: row.energy || null,
     createdAt: row.created_at,
     fulfilledAt: row.fulfilled_at,
     fulfilled: Boolean(row.fulfilled_at)

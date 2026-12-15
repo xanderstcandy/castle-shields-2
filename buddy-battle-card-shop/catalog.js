@@ -1,9 +1,12 @@
 const CATALOG = {
+  buddy_pack_1: { name: "Buddy Battle pack", price: 44, energy: "A", packSize: 1 },
   unihorn: { name: "unihorn", price: 45, energy: "A" },
+  buddy_pack_3: { name: "Buddy Battle pack", price: 126, energy: "X", packSize: 3 },
   ant_army: { name: "A.N.T Army", price: 55, energy: "X" },
   powpow: { name: "powpow", price: 30, energy: "X" },
   power_pusher: { name: "Power Pusher", price: 35, energy: "X" },
   pure_power_crusher: { name: "Pure Power Crusher", price: 45, energy: "X" },
+  buddy_pack_5: { name: "Buddy Battle pack", price: 190, energy: "E", packSize: 5 },
   portal_mage: { name: "Portal mage", price: 25, energy: "E" },
   archmage: { name: "Archmage", price: 125, energy: "E" },
   royal_archmage: { name: "Royal Archmage", price: 85, energy: "E" }
@@ -13,4 +16,12 @@ function getCard(cardId) {
   return CATALOG[cardId] || null;
 }
 
-module.exports = { CATALOG, getCard };
+function getPurchaseLabel(card) {
+  const column = `${card.energy} column`;
+  if (card.packSize) {
+    return `${card.packSize} pack · ${column}`;
+  }
+  return `${card.name} · ${column}`;
+}
+
+module.exports = { CATALOG, getCard, getPurchaseLabel };
