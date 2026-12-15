@@ -1,16 +1,11 @@
 let currentUser = null;
-let savedSessionUser = null;
 let lastAdminPending = 0;
 let meRequestGen = 0;
 
 const els = {
   authScreen: document.getElementById("auth-screen"),
   shopScreen: document.getElementById("shop-screen"),
-  authResume: document.getElementById("auth-resume"),
   authGuest: document.getElementById("auth-guest"),
-  resumeUsername: document.getElementById("resume-username"),
-  enterShopBtn: document.getElementById("enter-shop-btn"),
-  resumeLogoutBtn: document.getElementById("resume-logout-btn"),
   coinBalance: document.getElementById("coin-balance"),
   authUsername: document.getElementById("auth-username"),
   signupForm: document.getElementById("signup-form"),
@@ -52,24 +47,12 @@ function showShopMessage(text) {
   els.shopMessage.textContent = text || "";
 }
 
-function updateAuthGate(sessionUser) {
-  savedSessionUser = sessionUser;
-  if (currentUser) return;
-  if (sessionUser?.username) {
-    els.authResume.hidden = false;
-    els.authGuest.hidden = true;
-    els.resumeUsername.textContent = sessionUser.username;
-  } else {
-    els.authResume.hidden = true;
-    els.authGuest.hidden = false;
-  }
-}
-
 function setUser(user) {
   currentUser = user;
   if (user) {
     els.authScreen.hidden = true;
     els.shopScreen.hidden = false;
+    els.authGuest.hidden = true;
     els.authUsername.textContent = user.username;
     els.coinBalance.textContent = String(user.coins);
     els.myChecklist.hidden = false;
@@ -83,7 +66,7 @@ function setUser(user) {
   } else {
     els.authScreen.hidden = false;
     els.shopScreen.hidden = true;
-    updateAuthGate(savedSessionUser);
+    els.authGuest.hidden = false;
     els.coinBalance.textContent = "0";
     els.myChecklist.hidden = true;
     els.adminPanel.hidden = true;
@@ -112,24 +95,21 @@ async function refreshMe() {
   try {
     const data = await api("/api/me");
     if (gen !== meRequestGen) return;
-    if (currentUser) return;
-    updateAuthGate(data.user?.username ? data.user : null);
-    if (!data.user?.username) showAuthMessage("");
-  } catch (err) {
-    if (gen !== meRequestGen) return;
-    if (!currentUser) {
-      updateAuthGate(null);
+    if (data.user?.username) {
+      setUser(data.user);
+    } else {
       setUser(null);
     }
+  } catch (err) {
+    if (gen !== meRequestGen) return;
+    setUser(null);
     showAuthMessage(err.message);
   }
 }
 
 async function signOut() {
   await api("/api/logout", { method: "POST" });
-  savedSessionUser = null;
   setUser(null);
-  updateAuthGate(null);
   showAuthMessage("");
 }
 
@@ -238,7 +218,6 @@ els.signupForm?.addEventListener("submit", async (e) => {
         password: fd.get("password")
       })
     });
-    savedSessionUser = data.user;
     setUser(data.user);
     e.target.reset();
   } catch (err) {
@@ -258,16 +237,11 @@ els.loginForm?.addEventListener("submit", async (e) => {
         password: fd.get("password")
       })
     });
-    savedSessionUser = data.user;
     setUser(data.user);
     e.target.reset();
   } catch (err) {
     showAuthMessage(err.message);
   }
-});
-
-els.enterShopBtn?.addEventListener("click", () => {
-  if (savedSessionUser) setUser(savedSessionUser);
 });
 
 els.adminCoinsForm?.addEventListener("submit", async (e) => {
@@ -289,16 +263,11 @@ els.adminCoinsForm?.addEventListener("submit", async (e) => {
   }
 });
 
-els.resumeLogoutBtn?.addEventListener("click", () => {
-  signOut().catch((err) => showAuthMessage(err.message));
-});
-
 els.logoutBtn?.addEventListener("click", () => {
   signOut().catch((err) => showShopMessage(err.message));
 });
 
 setUser(null);
-updateAuthGate(null);
 
 document.querySelectorAll(".price-btn[data-card-id]").forEach((btn) => {
   btn.addEventListener("click", async () => {
