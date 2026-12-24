@@ -20,6 +20,7 @@ for (const energy of ["A", "X", "E"]) {
 
 Object.assign(CATALOG, {
   unihorn: { name: "unihorn", price: 45, energy: "A" },
+  red_runner: { name: "Red Runner", price: 55, energy: "A" },
   ant_army: { name: "A.N.T Army", price: 55, energy: "X" },
   powpow: { name: "powpow", price: 30, energy: "X" },
   power_pusher: { name: "Power Pusher", price: 35, energy: "X" },
