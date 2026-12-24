@@ -25,6 +25,7 @@ Object.assign(CATALOG, {
   powpow: { name: "powpow", price: 30, energy: "X" },
   power_pusher: { name: "Power Pusher", price: 35, energy: "X" },
   pure_power_crusher: { name: "Pure Power Crusher", price: 45, energy: "X" },
+  energy_card: { name: "Energy", price: 15, energy: "E" },
   portal_mage: { name: "Portal mage", price: 25, energy: "E" },
   archmage: { name: "Archmage", price: 125, energy: "E" },
   royal_archmage: { name: "Royal Archmage", price: 85, energy: "E" }
