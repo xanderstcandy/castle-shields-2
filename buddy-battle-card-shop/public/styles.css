@@ -176,6 +176,20 @@ body {
   box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
 }
 
+.listing--rotated-photo .card-photo-wrap {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: min(300px, 88vw);
+  height: min(420px, calc(88vw * 1.4));
+}
+
+.listing--rotated-photo .card-photo {
+  width: min(420px, calc(88vw * 1.4));
+  max-width: none;
+  transform: rotate(-90deg);
+}
+
 .price-btn {
   font: inherit;
   font-size: 1.15rem;
